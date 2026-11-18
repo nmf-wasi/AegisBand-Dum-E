@@ -1,0 +1,21 @@
+{
+  "features": [
+    "mean",
+    "std",
+    "max",
+    "min",
+    "range",
+    "max_jump",
+    "before_max",
+    "after_std",
+    "after_max",
+    "nb_med",
+    "prominence",
+    "nb_busy"
+  ],
+  "W": 20,
+  "STRIDE": 10,
+  "SKIP": 5,
+  "neighborhood_k": 10,
+  "threshold": 0.5
+}

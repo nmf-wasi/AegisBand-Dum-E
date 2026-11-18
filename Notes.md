@@ -13,3 +13,5 @@
 - user1 fall: peaks about 20 (row 16) and about 10 (row 18); tail (last 40 rows) mean 0.1, std 0.027 vs pre-impact std 0.54 and ADL std 0.47. Values look gravity-removed (rest is about 0). Unit: verify. Other falls: not checked yet.
 
 - Median window peak by fall type: 7: 19.1, 5: 25.1, 2: 30.7 (the weakest, and the most missed); other types 57-91. Hypothesis: weak types are the "soft" falls (verify in Table 1).
+
+> primary good enough model goal: 75% of falls caught, under 10% of ADL files with a false alarm.

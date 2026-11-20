@@ -4,3 +4,4 @@ data/
 fall_model.joblib
 mom_E.npy
 notebooks/mom_E.npy
+*.npy

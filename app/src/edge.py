@@ -1,3 +1,4 @@
+import os
 import json, time
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -19,23 +20,31 @@ assert cfg["window_sec"] == WINDOW_SEC and cfg["stride_sec"] == STRIDE_SEC
 # PROVISIONAL severity thresholds (m/s^2): tune after looking at real events
 PEAK_HI, STILL_LO = 30.0, 1.5
 
-state = {}   # one entry per device
+state = {}  # one entry per device
 mq = mqtt.Client(CallbackAPIVersion.VERSION2)
 
 
 def new_state():
-    return {"t": np.empty(0), "xyz": np.empty((0, 3)), "start": None,
-            "streak": 0, "n_win": 0, "probs": []}
+    return {
+        "t": np.empty(0),
+        "xyz": np.empty((0, 3)),
+        "start": None,
+        "streak": 0,
+        "n_win": 0,
+        "probs": [],
+    }
 
 
 def handle(device, msg):
-    if msg["seq"] == 0:                       # new replay -> fresh state
+    if msg["seq"] == 0:  # new replay -> fresh state
         state[device] = new_state()
     st = state.setdefault(device, new_state())
 
     if msg["t"]:
         st["t"] = np.concatenate([st["t"], msg["t"]])
-        st["xyz"] = np.vstack([st["xyz"], np.column_stack([msg["x"], msg["y"], msg["z"]])])
+        st["xyz"] = np.vstack(
+            [st["xyz"], np.column_stack([msg["x"], msg["y"], msg["z"]])]
+        )
     if st["start"] is None and len(st["t"]):
         st["start"] = st["t"][0]
 
@@ -51,14 +60,21 @@ def handle(device, msg):
             st["probs"].append(p)
 
             st["streak"] = st["streak"] + 1 if p >= THR else 0
-            if st["streak"] == K:             # fires once per run of hits
-                peak, still = float(f[14]), float(f[16])   # |a| peak, last-1s stillness
+            if st["streak"] == K:  # fires once per run of hits
+                peak, still = float(f[14]), float(f[16])  # |a| peak, last-1s stillness
                 event = {
-                    "device": device, "window_idx": idx, "p_fall": round(p, 3),
-                    "severity": "high" if (peak >= PEAK_HI and still <= STILL_LO) else "medium",
-                    "peak": round(peak, 2), "stillness": round(still, 2),
-                    "window_start": s, "window_end": e,
-                    "detected_at": time.time(), "chunk_sent_at": msg["sent_at"],
+                    "device": device,
+                    "window_idx": idx,
+                    "p_fall": round(p, 3),
+                    "severity": (
+                        "high" if (peak >= PEAK_HI and still <= STILL_LO) else "medium"
+                    ),
+                    "peak": round(peak, 2),
+                    "stillness": round(still, 2),
+                    "window_start": s,
+                    "window_end": e,
+                    "detected_at": time.time(),
+                    "chunk_sent_at": msg["sent_at"],
                 }
                 mq.publish(f"aegisband/{device}/event", json.dumps(event), qos=1)
         st["start"] += STRIDE_SEC
@@ -78,10 +94,11 @@ def on_message(c, u, m):
 @asynccontextmanager
 async def lifespan(app):
     mq.on_connect, mq.on_message = on_connect, on_message
-    mq.connect("127.0.0.1", 1883)
+    mq.connect(os.getenv("MQTT_HOST", "127.0.0.1"), int(os.getenv("MQTT_PORT", "1883")))
     mq.loop_start()
     yield
-    mq.loop_stop(); mq.disconnect()
+    mq.loop_stop()
+    mq.disconnect()
 
 
 app = FastAPI(lifespan=lifespan)

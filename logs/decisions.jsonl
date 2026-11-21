@@ -1,0 +1,15 @@
+{"ts": 1795237778.8581626, "event_id": "28f7bedb", "device": "band01", "action": "ask_patient", "reason": "medium severity: check in before alerting anyone", "p_fall": 0.819, "severity": "medium"}
+{"ts": 1795237793.8701003, "event_id": "28f7bedb", "device": "band01", "action": "alert_nurse", "reason": "no reply from patient in time"}
+{"ts": 1795237835.3055687, "event_id": "b9f5d1e9", "device": "band01", "action": "ask_patient", "reason": "medium severity: check in before alerting anyone", "p_fall": 0.819, "severity": "medium"}
+{"ts": 1795237837.5053642, "event_id": "b9f5d1e9", "device": "band01", "action": "do_nothing", "reason": "patient replied they are fine"}
+{"ts": 1795237851.0995107, "event_id": "784cc23e", "device": "band01", "action": "ask_patient", "reason": "medium severity: check in before alerting anyone", "p_fall": 0.819, "severity": "medium"}
+{"ts": 1795237866.1163156, "event_id": "784cc23e", "device": "band01", "action": "alert_nurse", "reason": "no reply from patient in time"}
+{"ts": 1795237920.0110645, "event_id": "dc6fad51", "device": "band01", "action": "alert_nurse", "reason": "hard impact then stillness: tell the nurse now", "p_fall": 1.0, "severity": "high"}
+{"ts": 1795237920.0110645, "event_id": "dc6fad51", "device": "band01", "action": "escalate", "reason": "emergency escalation needs human approval", "status": "pending_approval", "p_fall": 1.0, "severity": "high"}
+{"ts": 1795237922.3321211, "event_id": "dc6fad51", "device": "band01", "action": "escalate", "reason": "approved by human", "status": "approved"}
+{"ts": 1795238746.3401911, "event_id": "a1563ee0", "device": "band01", "action": "alert_nurse", "reason": "hard impact then stillness: tell the nurse now", "p_fall": 1.0, "severity": "high", "detected_at": 1795238746.3401911, "chunk_sent_at": 1795238746.3391867}
+{"ts": 1795238746.3411906, "event_id": "a1563ee0", "device": "band01", "action": "escalate", "reason": "emergency escalation needs human approval", "status": "pending_approval", "p_fall": 1.0, "severity": "high", "detected_at": 1795238746.3401911, "chunk_sent_at": 1795238746.3391867}
+{"ts": 1795247294.4708433, "event_id": "c182f38a", "device": "band01", "action": "ask_patient", "reason": "medium severity: check in before alerting anyone", "p_fall": 0.819, "severity": "medium", "detected_at": 1795247294.4708433, "chunk_sent_at": 1795247294.469838}
+{"ts": 1795247309.4771342, "event_id": "c182f38a", "device": "band01", "action": "alert_nurse", "reason": "no reply from patient in time"}
+{"ts": 1795247320.0091836, "event_id": "7404d7ad", "device": "band01", "action": "ask_patient", "reason": "medium severity: check in before alerting anyone", "p_fall": 0.82, "severity": "medium", "detected_at": 1.0, "chunk_sent_at": 1.0}
+{"ts": 1795247335.0192566, "event_id": "7404d7ad", "device": "band01", "action": "alert_nurse", "reason": "no reply from patient in time"}

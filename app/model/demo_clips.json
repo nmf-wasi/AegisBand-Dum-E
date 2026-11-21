@@ -1,0 +1,23 @@
+{
+  "fall": {
+    "file_path": "app\\data\\50Hz\\F01\\U13_R01_accel.csv",
+    "code": "F01",
+    "user": 13,
+    "first_alarm_window": 3,
+    "max_prob": 1.0
+  },
+  "quiet_adl": {
+    "file_path": "app\\data\\50Hz\\D01\\U21_R01_accel.csv",
+    "code": "D01",
+    "user": 21,
+    "first_alarm_window": null,
+    "max_prob": 0.253
+  },
+  "false_alarm": {
+    "file_path": "app\\data\\50Hz\\D10\\U21_R01_accel.csv",
+    "code": "D10",
+    "user": 21,
+    "first_alarm_window": 9,
+    "max_prob": 0.852
+  }
+}

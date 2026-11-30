@@ -2,11 +2,38 @@ import os
 import json, threading, time, uuid
 from contextlib import asynccontextmanager
 from pathlib import Path
+from dotenv import load_dotenv
+
+load_dotenv(Path(__file__).resolve().parents[2] / ".env")  # repo root
 
 import paho.mqtt.client as mqtt
 from paho.mqtt.enums import CallbackAPIVersion
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
+import os, requests
+
+GEMINI_KEY = os.getenv("GEMINI_API_KEY", "")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "")
+LLM_TIMEOUT = 5.0  # seconds; after this we use the fallback
+ALLOWED = {"do_nothing", "ask_patient", "alert_nurse", "escalate"}
+
+# SIMULATED patient profile (not real data)
+PATIENT = {
+    "age": 82,
+    "lives_alone": True,
+    "time_of_day": "afternoon",
+    "falls_last_month": 0,
+}
+
+PROMPT = """You are the triage agent of a fall-detection system for elderly care.
+A wrist band raised a possible fall. Choose ONE action from: do_nothing, ask_patient, alert_nurse, escalate.
+Guidance: medium severity usually means a false alarm such as clapping or closing a door, so prefer ask_patient.
+For a medium event choose alert_nurse only if waiting is risky (lives alone at night, or two or more recent falls).
+High severity means a hard impact followed by stillness.
+Event: {event}
+Patient context (simulated): {patient}
+Use only the facts given above. Do not invent details about the patient.
+Reply with JSON only: {{"action": "...", "reason": "one short sentence"}}"""
 
 LOG = Path("logs/decisions.jsonl")
 LOG.parent.mkdir(exist_ok=True)
@@ -30,15 +57,52 @@ def decide(ev_id, device, action, reason, **extra):
     mq.publish(f"aegisband/{device}/action", json.dumps(row), qos=1)
 
 
+def ask_llm(ev):
+    if not (GEMINI_KEY and GEMINI_MODEL):
+        return None
+    event = {k: ev.get(k) for k in ("p_fall", "severity", "peak", "stillness")}
+    body = {
+        "contents": [
+            {
+                "parts": [
+                    {
+                        "text": PROMPT.format(
+                            event=json.dumps(event), patient=json.dumps(PATIENT)
+                        )
+                    }
+                ]
+            }
+        ],
+        "generationConfig": {"temperature": 0, "responseMimeType": "application/json"},
+    }
+    try:
+        r = requests.post(
+            f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent",
+            headers={"x-goog-api-key": GEMINI_KEY},
+            json=body,
+            timeout=LLM_TIMEOUT,
+        )
+        r.raise_for_status()
+        out = json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"])
+        if out.get("action") in ALLOWED and isinstance(out.get("reason"), str):
+            return out
+    except Exception as e:
+        print("LLM failed, using fallback:", e)
+    return None
+
+
 def triage(ev):
     ev_id, dev = uuid.uuid4().hex[:8], ev["device"]
     ctx = {
         "p_fall": ev["p_fall"],
         "severity": ev["severity"],
-        "detected_at": ev["detected_at"],
-        "chunk_sent_at": ev["chunk_sent_at"],
+        "detected_at": ev.get("detected_at"),
+        "chunk_sent_at": ev.get("chunk_sent_at"),
     }
+
     if ev["severity"] == "high":
+        # rules act immediately; never wait for the LLM on a hard fall
+        ctx.update(llm_action=None, llm_reason=None, decided_by="rule")
         pending[ev_id] = {"device": dev, "state": "awaiting_approval"}
         decide(
             ev_id,
@@ -55,16 +119,34 @@ def triage(ev):
             status="pending_approval",
             **ctx,
         )
+        return
+
+    llm = ask_llm(ev)
+    ctx["llm_action"] = llm["action"] if llm else None
+    ctx["llm_reason"] = llm["reason"] if llm else None
+
+    if llm is None:
+        action, ctx["decided_by"], why = (
+            "ask_patient",
+            "fallback",
+            "medium severity: check in before alerting anyone",
+        )
+    elif llm["action"] in ("ask_patient", "alert_nurse"):
+        action, ctx["decided_by"], why = llm["action"], "llm", llm["reason"]
+    else:
+        action, ctx["decided_by"], why = (
+            "ask_patient",
+            "rule_override",
+            "medium severity: never ignored, check in first",
+        )
+
+    if action == "alert_nurse":
+        pending[ev_id] = {"device": dev, "state": "done"}
+        decide(ev_id, dev, "alert_nurse", why, **ctx)
     else:
         t = threading.Timer(REPLY_TIMEOUT, on_timeout, args=(ev_id,))
         pending[ev_id] = {"device": dev, "state": "awaiting_reply", "timer": t}
-        decide(
-            ev_id,
-            dev,
-            "ask_patient",
-            "medium severity: check in before alerting anyone",
-            **ctx,
-        )
+        decide(ev_id, dev, "ask_patient", why, **ctx)
         t.start()
 
 
@@ -80,7 +162,7 @@ def on_connect(c, u, flags, rc, props):
 
 
 def on_message(c, u, m):
-    triage(json.loads(m.payload))
+    threading.Thread(target=triage, args=(json.loads(m.payload),), daemon=True).start()
 
 
 @asynccontextmanager

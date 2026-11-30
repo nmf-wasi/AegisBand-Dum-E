@@ -4,3 +4,5 @@ __pycache__/
 app/data/
 .ipynb_checkpoints/
 *.joblib
+.env
+.env

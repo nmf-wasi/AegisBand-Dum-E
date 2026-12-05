@@ -1,0 +1,25 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Ward overview</title>
+<style>
+ body{font-family:system-ui,sans-serif;max-width:1100px;margin:20px auto;padding:0 12px;background:#f5f6f8}
+ .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+ a.p{display:block;text-decoration:none;color:inherit;background:#fff;border-radius:8px;padding:10px 12px;box-shadow:0 1px 3px #0002;border-left:6px solid #ccc}
+ a.p.hi{border-color:#d64545} a.p.mid{border-color:#e0a800}
+ .n{font-size:12px;color:#666} .c{margin-top:6px;font-size:13px}
+ .serious{color:#d64545}.normal{color:#b58500}.fa{color:#2d6cdf} small{color:#666} a{color:#2d6cdf}
+</style></head><body>
+<h1>Ward overview</h1>
+<small id="tot"></small> · <a href="/nurse">Nurse station</a> · <a href="/">Control</a>
+<div class="grid" id="grid"></div>
+<script>
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+async function refresh(){
+  const d = await fetch("/patients").then(r => r.json());
+  const t = d.reduce((a,p) => ({s:a.s+p.serious, n:a.n+p.normal, f:a.f+p.false}), {s:0,n:0,f:0});
+  document.getElementById("tot").textContent = `${d.length} simulated patients · last 30 days: ${t.s} serious falls, ${t.n} normal falls, ${t.f} false alarms`;
+  document.getElementById("grid").innerHTML = d.map(p => `<a class="p ${p.serious>0?"hi":p.normal>0?"mid":""}" href="/profile/${esc(p.id)}">
+    <b>#${esc(p.id)} ${esc(p.name)}</b><div class="n">age ${p.age}${p.lives_alone ? " · lives alone" : ""}</div>
+    <div class="c"><span class="serious">${p.serious} serious</span> · <span class="normal">${p.normal} normal</span> · <span class="fa">${p.false} false</span></div></a>`).join("");
+}
+refresh(); setInterval(refresh, 3000);
+</script></body></html>

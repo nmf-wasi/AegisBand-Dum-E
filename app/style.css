@@ -1,0 +1,26 @@
+:root{--red:#ff5757;--rose:#fa7272;--yellow:#f7ff57;--green:#00f39f;--cyan:#57e1ff;--bg:#252629}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:#fff;font-family:system-ui,"Segoe UI",sans-serif;
+ background:radial-gradient(circle at 15% 10%,#57e1ff33,transparent 35%),radial-gradient(circle at 85% 25%,#fa727233,transparent 35%),radial-gradient(circle at 50% 95%,#00f39f22,transparent 40%),var(--bg);background-attachment:fixed}
+main{max-width:1100px;margin:0 auto;padding:10px 16px 60px}
+a{color:var(--cyan);text-decoration:none}
+.nav,.card{background:rgba(255,255,255,.07);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.15);box-shadow:0 8px 30px #0005}
+.nav{display:flex;gap:20px;align-items:center;padding:14px 22px;margin:14px auto;max-width:1068px;border-radius:16px}
+.nav a:first-child{font-weight:800;font-size:18px;color:#fff;margin-right:auto}
+.card{border-radius:20px;padding:18px}
+a.card{display:block;color:#fff}a.card:hover{background:rgba(255,255,255,.12)}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(4,1fr)}
+.s2{grid-column:span 2}.s3{grid-column:span 3}.s4{grid-column:span 4}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}.s3,.s4{grid-column:span 2}}
+h1{margin:6px 0 4px;font-size:30px}h2{margin:0 0 10px;font-size:17px}
+small,.muted{opacity:.7}
+.num{font-size:42px;font-weight:800;line-height:1}
+.btn{font:inherit;display:inline-block;padding:11px 20px;border-radius:12px;border:1px solid var(--cyan);background:#57e1ff22;color:#fff;cursor:pointer}
+.btn:hover{background:#57e1ff44}.btn.ok{border-color:var(--green);background:#00f39f22}.btn.bad{border-color:var(--red);background:#ff575733}
+.btn.big{font-size:22px;padding:16px 32px}.btn.on{background:var(--yellow);color:#000;border-color:var(--yellow);font-weight:700}
+.b{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;border:1px solid}
+.k-serious{color:var(--red)}.k-normal{color:var(--yellow)}.k-false{color:var(--cyan)}.k-ok{color:var(--green)}.k-nurse{color:var(--rose)}
+table{width:100%;border-collapse:collapse}td,th{padding:7px 8px;text-align:left;border-bottom:1px solid #fff2}
+.alert{border-color:var(--red);background:#ff575733;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px #ff575733}}
+#toasts{position:fixed;top:14px;right:14px;display:grid;gap:10px;z-index:9;width:min(380px,92vw)}

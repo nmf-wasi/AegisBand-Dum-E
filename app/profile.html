@@ -1,0 +1,36 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Patient profile</title>
+<style>
+ body{font-family:system-ui,sans-serif;max-width:900px;margin:24px auto;padding:0 12px;background:#f5f6f8}
+ .cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+ .card{background:#fff;border-radius:8px;padding:12px 16px;box-shadow:0 1px 3px #0002}
+ .nums{display:flex;gap:18px;margin-top:6px} .nums div{text-align:center}
+ .big{font-size:34px;font-weight:bold;display:block}
+ .serious{color:#d64545}.normal{color:#e0a800}.fa{color:#2d6cdf}
+ table{width:100%;border-collapse:collapse} td,th{padding:5px 8px;text-align:left} small{color:#666} a{color:#2d6cdf}
+</style></head><body>
+<a href="/ward">&larr; Ward overview</a>
+<h1 id="name"></h1><small id="meta"></small>
+<div class="cols" style="margin-top:12px"><div class="card" id="s7"></div><div class="card" id="s30"></div></div>
+<h3>Recent events</h3><div class="card" id="recent"></div>
+<small>Simulated patient. Rows marked "demo" are generated history. Event types come from the replayed clip, not from the agent.</small>
+<script>
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pid = location.pathname.split("/").pop();
+const box = (w, d) => `<b>Last ${d} days</b><div class="nums">
+  <div><span class="big serious">${w.serious_falls}</span>serious falls</div>
+  <div><span class="big normal">${w.normal_falls}</span>normal falls</div>
+  <div><span class="big fa">${w.false_alarms}</span>false alarms</div></div>`;
+async function refresh(){
+  const d = await fetch("/stats/" + pid).then(r => r.json());
+  document.getElementById("name").textContent = `#${d.patient.id} ${d.patient.name}`;
+  document.getElementById("meta").textContent = `Age ${d.patient.age} · lives alone: ${d.patient.lives_alone ? "yes" : "no"}`;
+  document.getElementById("s7").innerHTML = box(d.windows["7"], 7);
+  document.getElementById("s30").innerHTML = box(d.windows["30"], 30);
+  document.getElementById("recent").innerHTML = d.recent.length
+    ? "<table><tr><th>Time</th><th>Type</th><th>Severity</th><th>Outcome</th><th></th></tr>" +
+      d.recent.map(e => `<tr><td>${new Date(e.ts*1000).toLocaleString()}</td><td>${esc(e.kind)}</td><td>${esc(e.severity)}</td><td>${esc(e.outcome)}</td><td><small>${e.source === "seed" ? "demo" : ""}</small></td></tr>`).join("") + "</table>"
+    : "<small>no events</small>";
+}
+refresh(); setInterval(refresh, 2000);
+</script></body></html>

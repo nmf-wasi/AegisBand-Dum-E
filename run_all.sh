@@ -16,7 +16,7 @@ mkdir -p logs
 MOSQ=$(command -v mosquitto || echo "/c/Program Files/mosquitto/mosquitto.exe")
 MOSQ=$(command -v mosquitto || echo "/c/Program Files/mosquitto/mosquitto.exe")
 
-cleanup() { echo "stopping..."; kill $(jobs -p) 2>/dev/null; }
+cleanup() { echo "stopping..."; kill $(jobs -p) 2>/dev/null; taskkill //F //IM mosquitto.exe //IM uvicorn.exe >/dev/null 2>&1; }
 trap cleanup EXIT INT TERM
 
 "$MOSQ" -c mosquitto.conf -v > logs/broker.log 2>&1 &

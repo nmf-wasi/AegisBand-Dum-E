@@ -1,0 +1,32 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>AegisBand control</title>
+<style>
+ body{font-family:system-ui,sans-serif;max-width:960px;margin:20px auto;padding:0 12px;background:#f5f6f8}
+ h1{margin:0 0 4px} a{color:#2d6cdf}
+ .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+ button{padding:12px 8px;border:2px solid #2d6cdf;border-radius:8px;background:#fff;color:#2d6cdf;cursor:pointer;font-size:14px}
+ button.rand{background:#2d6cdf;color:#fff;grid-column:span 4}
+ button.active{background:#e0a800;border-color:#e0a800;color:#fff;font-weight:bold;box-shadow:0 0 10px #e0a800}
+ .card{background:#fff;border-radius:8px;padding:8px 14px;margin:6px 0;box-shadow:0 1px 3px #0002;border-left:6px solid #ccc}
+ .alert_nurse{border-color:#d64545}.ask_patient{border-color:#e0a800}.escalate{border-color:#8a2be2}
+ .do_nothing{border-color:#2e9e5b}.notification{border-color:#999;color:#555} small{color:#666}
+</style></head><body>
+<h1>AegisBand triage agent</h1>
+<small>Open in separate windows: <a href="/patient" target="_blank">Patient view</a> ·
+<a href="/nurse" target="_blank">Nurse view</a></small>
+<div class="grid" id="clips"></div>
+<h3>Agent decision log (newest first)</h3><div id="log"></div>
+<script>
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+async function play(k){ await fetch("/replay/"+k,{method:"POST"}); refresh(); }
+async function refresh(){
+  const [c,d] = await Promise.all([fetch("/clips").then(r=>r.json()), fetch("/decisions").then(r=>r.json())]);
+  document.getElementById("clips").innerHTML =
+    '<button class="rand" onclick="play(\'random\')">Random clip</button>' +
+    c.map(x=>`<button class="${x.active?"active":""}" onclick="play('${esc(x.key)}')">${esc(x.label)}</button>`).join("");
+  document.getElementById("log").innerHTML = d.map(r=>`<div class="card ${esc(r.action)}">
+    <b>${esc(r.action)}</b> <small>event ${esc(r.event_id)} · ${new Date(r.ts*1000).toLocaleTimeString()}
+    ${r.decided_by?"· decided by "+esc(r.decided_by):""}${r.status?"· "+esc(r.status):""}</small><br>${esc(r.reason||r.text)}</div>`).join("");
+}
+refresh(); setInterval(refresh,1000);
+</script></body></html>

@@ -1,85 +1,127 @@
-sed -n '/## Setup/,/## Demo clips/p' Readme.md1796204826: mosquitto version 2.1.2 starting
-1796204826: Config loaded from mosquitto.conf.
-1796204826: Bridge support available.
-1796204826: Persistence support available.
-1796204826: TLS support available.
-1796204826: TLS-PSK support available.
-1796204826: Websockets support available.
-1796204826: Opening ipv4 listen socket on port 1883.
-1796204826: mosquitto version 2.1.2 running
-1796204828: New connection from 127.0.0.1:57763 on port 1883.
-1796204828: New client connected from 127.0.0.1:57763 as auto-9C283B61-E466-3D34-125D-FFF0593A4693 (p4, c1, k60).
-1796204828: No will message specified.
-1796204828: Sending CONNACK to auto-9C283B61-E466-3D34-125D-FFF0593A4693 (0, 0)
-1796204828: Received SUBSCRIBE from auto-9C283B61-E466-3D34-125D-FFF0593A4693
-1796204828: 	aegisband/+/event (QoS 1)
-1796204828: auto-9C283B61-E466-3D34-125D-FFF0593A4693 1 aegisband/+/event
-1796204828: Sending SUBACK to auto-9C283B61-E466-3D34-125D-FFF0593A4693
-1796204829: New connection from 127.0.0.1:57768 on port 1883.
-1796204829: New client connected from 127.0.0.1:57768 as auto-7AB7FB31-863F-F26D-B817-A36F9C943C6D (p4, c1, k60).
-1796204829: No will message specified.
-1796204829: Sending CONNACK to auto-7AB7FB31-863F-F26D-B817-A36F9C943C6D (0, 0)
-1796204829: Received SUBSCRIBE from auto-7AB7FB31-863F-F26D-B817-A36F9C943C6D
-1796204829: 	aegisband/+/accel (QoS 0)
-1796204829: auto-7AB7FB31-863F-F26D-B817-A36F9C943C6D 0 aegisband/+/accel
-1796204829: Sending SUBACK to auto-7AB7FB31-863F-F26D-B817-A36F9C943C6D
-1796204833: New connection from 127.0.0.1:57771 on port 1883.
-1796204833: New client connected from 127.0.0.1:57771 as auto-48E8B06B-2278-FA4F-82F1-24866BC9C94A (p4, c1, k60).
-1796204833: No will message specified.
-1796204833: Sending CONNACK to auto-48E8B06B-2278-FA4F-82F1-24866BC9C94A (0, 0)
-1796204834: Received PUBLISH from auto-48E8B06B-2278-FA4F-82F1-24866BC9C94A (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1038 bytes))
-1796204834: Sending PUBLISH to auto-7AB7FB31-863F-F26D-B817-A36F9C943C6D (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1038 bytes))
-1796204835: Received PUBLISH from auto-48E8B06B-2278-FA4F-82F1-24866BC9C94A (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1073 bytes))
-1796204835: Sending PUBLISH to auto-7AB7FB31-863F-F26D-B817-A36F9C943C6D (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1073 bytes))
-1796204836: Received PUBLISH from auto-48E8B06B-2278-FA4F-82F1-24866BC9C94A (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1072 bytes))
-1796204836: Sending PUBLISH to auto-7AB7FB31-863F-F26D-B817-A36F9C943C6D (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1072 bytes))
-1796204837: Received PUBLISH from auto-48E8B06B-2278-FA4F-82F1-24866BC9C94A (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1077 bytes))
-1796204837: Sending PUBLISH to auto-7AB7FB31-863F-F26D-B817-A36F9C943C6D (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1077 bytes))
-1796204838: Received PUBLISH from auto-48E8B06B-2278-FA4F-82F1-24866BC9C94A (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1077 bytes))
-1796204838: Sending PUBLISH to auto-7AB7FB31-863F-F26D-B817-A36F9C943C6D (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1077 bytes))
-1796204839: Received PUBLISH from auto-48E8B06B-2278-FA4F-82F1-24866BC9C94A (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1037 bytes))
-1796204839: Sending PUBLISH to auto-7AB7FB31-863F-F26D-B817-A36F9C943C6D (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1037 bytes))
-1796204840: Received PUBLISH from auto-48E8B06B-2278-FA4F-82F1-24866BC9C94A (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1036 bytes))
-1796204840: Sending PUBLISH to auto-7AB7FB31-863F-F26D-B817-A36F9C943C6D (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1036 bytes))
-1796204840: Received PUBLISH from auto-7AB7FB31-863F-F26D-B817-A36F9C943C6D (d0, q1, r0, m2, 'aegisband/band01/event', ... (217 bytes))
-1796204840: Sending PUBLISH to auto-9C283B61-E466-3D34-125D-FFF0593A4693 (d0, q1, r0, m1, 'aegisband/band01/event', ... (217 bytes))
-1796204840: Sending PUBACK to auto-7AB7FB31-863F-F26D-B817-A36F9C943C6D (m2, rc0)
-1796204840: Received PUBACK from auto-9C283B61-E466-3D34-125D-FFF0593A4693 (Mid: 1, RC:0)
-1796204840: Received PUBLISH from auto-9C283B61-E466-3D34-125D-FFF0593A4693 (d0, q1, r0, m2, 'aegisband/band01/action', ... (323 bytes))
-1796204840: Sending PUBACK to auto-9C283B61-E466-3D34-125D-FFF0593A4693 (m2, rc0)
-1796204840: Received PUBLISH from auto-9C283B61-E466-3D34-125D-FFF0593A4693 (d0, q1, r0, m3, 'aegisband/band01/action', ... (346 bytes))
-1796204840: Sending PUBACK to auto-9C283B61-E466-3D34-125D-FFF0593A4693 (m3, rc0)
-1796204841: Received PUBLISH from auto-48E8B06B-2278-FA4F-82F1-24866BC9C94A (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1059 bytes))
-1796204841: Sending PUBLISH to auto-7AB7FB31-863F-F26D-B817-A36F9C943C6D (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1059 bytes))
-1796204842: Received PUBLISH from auto-48E8B06B-2278-FA4F-82F1-24866BC9C94A (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1031 bytes))
-1796204842: Sending PUBLISH to auto-7AB7FB31-863F-F26D-B817-A36F9C943C6D (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1031 bytes))
-1796204843: Received PUBLISH from auto-48E8B06B-2278-FA4F-82F1-24866BC9C94A (d0, q0, r0, m0, 'aegisband/band01/accel', ... (805 bytes))
-1796204843: Sending PUBLISH to auto-7AB7FB31-863F-F26D-B817-A36F9C943C6D (d0, q0, r0, m0, 'aegisband/band01/accel', ... (805 bytes))
-1796204844: Received DISCONNECT from auto-48E8B06B-2278-FA4F-82F1-24866BC9C94A
-1796204844: Client auto-48E8B06B-2278-FA4F-82F1-24866BC9C94A [127.0.0.1:57771] disconnected.
-1796204869: Received PUBLISH from auto-9C283B61-E466-3D34-125D-FFF0593A4693 (d0, q1, r0, m4, 'aegisband/band01/action', ... (145 bytes))
-1796204869: Sending PUBACK to auto-9C283B61-E466-3D34-125D-FFF0593A4693 (m4, rc0)
-1796204889: Received PINGREQ from auto-9C283B61-E466-3D34-125D-FFF0593A4693
-1796204889: Sending PINGRESP to auto-9C283B61-E466-3D34-125D-FFF0593A4693
-1796204890: Received PINGREQ from auto-7AB7FB31-863F-F26D-B817-A36F9C943C6D
-1796204890: Sending PINGRESP to auto-7AB7FB31-863F-F26D-B817-A36F9C943C6D
-1796204949: Received PINGREQ from auto-9C283B61-E466-3D34-125D-FFF0593A4693
-1796204949: Sending PINGRESP to auto-9C283B61-E466-3D34-125D-FFF0593A4693
-1796204951: Received PINGREQ from auto-7AB7FB31-863F-F26D-B817-A36F9C943C6D
-1796204951: Sending PINGRESP to auto-7AB7FB31-863F-F26D-B817-A36F9C943C6D
-1796205010: Received PINGREQ from auto-9C283B61-E466-3D34-125D-FFF0593A4693
-1796205010: Sending PINGRESP to auto-9C283B61-E466-3D34-125D-FFF0593A4693
-1796205011: Received PINGREQ from auto-7AB7FB31-863F-F26D-B817-A36F9C943C6D
-1796205011: Sending PINGRESP to auto-7AB7FB31-863F-F26D-B817-A36F9C943C6D
-1796205070: Received PINGREQ from auto-9C283B61-E466-3D34-125D-FFF0593A4693
-1796205070: Sending PINGRESP to auto-9C283B61-E466-3D34-125D-FFF0593A4693
-1796205072: Received PINGREQ from auto-7AB7FB31-863F-F26D-B817-A36F9C943C6D
-1796205072: Sending PINGRESP to auto-7AB7FB31-863F-F26D-B817-A36F9C943C6D
-1796205131: Received PINGREQ from auto-9C283B61-E466-3D34-125D-FFF0593A4693
-1796205131: Sending PINGRESP to auto-9C283B61-E466-3D34-125D-FFF0593A4693
-1796205132: Received PINGREQ from auto-7AB7FB31-863F-F26D-B817-A36F9C943C6D
-1796205132: Sending PINGRESP to auto-7AB7FB31-863F-F26D-B817-A36F9C943C6D
-1796205191: Received PINGREQ from auto-9C283B61-E466-3D34-125D-FFF0593A4693
-1796205191: Sending PINGRESP to auto-9C283B61-E466-3D34-125D-FFF0593A4693
-1796205192: Received PINGREQ from auto-7AB7FB31-863F-F26D-B817-A36F9C943C6D
-1796205192: Sending PINGRESP to auto-7AB7FB31-863F-F26D-B817-A36F9C943C6D
+1796471371: mosquitto version 2.1.2 starting
+1796471371: Config loaded from mosquitto.conf.
+1796471371: Bridge support available.
+1796471371: Persistence support available.
+1796471371: TLS support available.
+1796471371: TLS-PSK support available.
+1796471371: Websockets support available.
+1796471371: Opening ipv4 listen socket on port 1883.
+1796471371: mosquitto version 2.1.2 running
+1796471373: New connection from 127.0.0.1:62216 on port 1883.
+1796471373: New client connected from 127.0.0.1:62216 as auto-180DEED0-A08C-7D2C-57CD-20796AFBB021 (p4, c1, k60).
+1796471373: No will message specified.
+1796471373: Sending CONNACK to auto-180DEED0-A08C-7D2C-57CD-20796AFBB021 (0, 0)
+1796471373: Received SUBSCRIBE from auto-180DEED0-A08C-7D2C-57CD-20796AFBB021
+1796471373: 	aegisband/+/event (QoS 1)
+1796471373: auto-180DEED0-A08C-7D2C-57CD-20796AFBB021 1 aegisband/+/event
+1796471373: Sending SUBACK to auto-180DEED0-A08C-7D2C-57CD-20796AFBB021
+1796471374: New connection from 127.0.0.1:62221 on port 1883.
+1796471374: New client connected from 127.0.0.1:62221 as auto-23D3EF90-697F-29BF-14B3-D0B6211CC9FC (p4, c1, k60).
+1796471374: No will message specified.
+1796471374: Sending CONNACK to auto-23D3EF90-697F-29BF-14B3-D0B6211CC9FC (0, 0)
+1796471374: Received SUBSCRIBE from auto-23D3EF90-697F-29BF-14B3-D0B6211CC9FC
+1796471374: 	aegisband/+/accel (QoS 0)
+1796471374: auto-23D3EF90-697F-29BF-14B3-D0B6211CC9FC 0 aegisband/+/accel
+1796471374: Sending SUBACK to auto-23D3EF90-697F-29BF-14B3-D0B6211CC9FC
+1796471404: New connection from 127.0.0.1:56780 on port 1883.
+1796471404: New client connected from 127.0.0.1:56780 as auto-F14A8A34-2E0E-12E3-80D8-62B69904B0BF (p4, c1, k60).
+1796471404: No will message specified.
+1796471404: Sending CONNACK to auto-F14A8A34-2E0E-12E3-80D8-62B69904B0BF (0, 0)
+1796471405: Received PUBLISH from auto-F14A8A34-2E0E-12E3-80D8-62B69904B0BF (d0, q0, r0, m0, 'aegisband/band01/accel', ... (990 bytes))
+1796471405: Sending PUBLISH to auto-23D3EF90-697F-29BF-14B3-D0B6211CC9FC (d0, q0, r0, m0, 'aegisband/band01/accel', ... (990 bytes))
+1796471406: Received PUBLISH from auto-F14A8A34-2E0E-12E3-80D8-62B69904B0BF (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1065 bytes))
+1796471406: Sending PUBLISH to auto-23D3EF90-697F-29BF-14B3-D0B6211CC9FC (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1065 bytes))
+1796471407: Received PUBLISH from auto-F14A8A34-2E0E-12E3-80D8-62B69904B0BF (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1045 bytes))
+1796471407: Sending PUBLISH to auto-23D3EF90-697F-29BF-14B3-D0B6211CC9FC (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1045 bytes))
+1796471408: Received PUBLISH from auto-F14A8A34-2E0E-12E3-80D8-62B69904B0BF (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1082 bytes))
+1796471408: Sending PUBLISH to auto-23D3EF90-697F-29BF-14B3-D0B6211CC9FC (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1082 bytes))
+1796471409: Received PUBLISH from auto-F14A8A34-2E0E-12E3-80D8-62B69904B0BF (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1025 bytes))
+1796471409: Sending PUBLISH to auto-23D3EF90-697F-29BF-14B3-D0B6211CC9FC (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1025 bytes))
+1796471410: Received PUBLISH from auto-F14A8A34-2E0E-12E3-80D8-62B69904B0BF (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1045 bytes))
+1796471410: Sending PUBLISH to auto-23D3EF90-697F-29BF-14B3-D0B6211CC9FC (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1045 bytes))
+1796471411: Received PUBLISH from auto-F14A8A34-2E0E-12E3-80D8-62B69904B0BF (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1050 bytes))
+1796471411: Sending PUBLISH to auto-23D3EF90-697F-29BF-14B3-D0B6211CC9FC (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1050 bytes))
+1796471412: Received PUBLISH from auto-F14A8A34-2E0E-12E3-80D8-62B69904B0BF (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1033 bytes))
+1796471412: Sending PUBLISH to auto-23D3EF90-697F-29BF-14B3-D0B6211CC9FC (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1033 bytes))
+1796471412: Received PUBLISH from auto-23D3EF90-697F-29BF-14B3-D0B6211CC9FC (d0, q1, r0, m2, 'aegisband/band01/event', ... (220 bytes))
+1796471412: Sending PUBLISH to auto-180DEED0-A08C-7D2C-57CD-20796AFBB021 (d0, q1, r0, m1, 'aegisband/band01/event', ... (220 bytes))
+1796471412: Sending PUBACK to auto-23D3EF90-697F-29BF-14B3-D0B6211CC9FC (m2, rc0)
+1796471412: Received PUBACK from auto-180DEED0-A08C-7D2C-57CD-20796AFBB021 (Mid: 1, RC:0)
+1796471412: Received PUBLISH from auto-180DEED0-A08C-7D2C-57CD-20796AFBB021 (d0, q1, r0, m2, 'aegisband/band01/action', ... (325 bytes))
+1796471412: Sending PUBACK to auto-180DEED0-A08C-7D2C-57CD-20796AFBB021 (m2, rc0)
+1796471412: Received PUBLISH from auto-180DEED0-A08C-7D2C-57CD-20796AFBB021 (d0, q1, r0, m3, 'aegisband/band01/action', ... (348 bytes))
+1796471412: Sending PUBACK to auto-180DEED0-A08C-7D2C-57CD-20796AFBB021 (m3, rc0)
+1796471413: Received PUBLISH from auto-F14A8A34-2E0E-12E3-80D8-62B69904B0BF (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1059 bytes))
+1796471413: Sending PUBLISH to auto-23D3EF90-697F-29BF-14B3-D0B6211CC9FC (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1059 bytes))
+1796471414: Received PUBLISH from auto-F14A8A34-2E0E-12E3-80D8-62B69904B0BF (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1063 bytes))
+1796471414: Sending PUBLISH to auto-23D3EF90-697F-29BF-14B3-D0B6211CC9FC (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1063 bytes))
+1796471415: Received PUBLISH from auto-F14A8A34-2E0E-12E3-80D8-62B69904B0BF (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1075 bytes))
+1796471415: Sending PUBLISH to auto-23D3EF90-697F-29BF-14B3-D0B6211CC9FC (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1075 bytes))
+1796471416: Received PUBLISH from auto-F14A8A34-2E0E-12E3-80D8-62B69904B0BF (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1111 bytes))
+1796471416: Sending PUBLISH to auto-23D3EF90-697F-29BF-14B3-D0B6211CC9FC (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1111 bytes))
+1796471417: Received PUBLISH from auto-F14A8A34-2E0E-12E3-80D8-62B69904B0BF (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1038 bytes))
+1796471417: Sending PUBLISH to auto-23D3EF90-697F-29BF-14B3-D0B6211CC9FC (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1038 bytes))
+1796471418: Received PUBLISH from auto-F14A8A34-2E0E-12E3-80D8-62B69904B0BF (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1055 bytes))
+1796471418: Sending PUBLISH to auto-23D3EF90-697F-29BF-14B3-D0B6211CC9FC (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1055 bytes))
+1796471419: Received PUBLISH from auto-F14A8A34-2E0E-12E3-80D8-62B69904B0BF (d0, q0, r0, m0, 'aegisband/band01/accel', ... (340 bytes))
+1796471419: Sending PUBLISH to auto-23D3EF90-697F-29BF-14B3-D0B6211CC9FC (d0, q0, r0, m0, 'aegisband/band01/accel', ... (340 bytes))
+1796471420: Received DISCONNECT from auto-F14A8A34-2E0E-12E3-80D8-62B69904B0BF
+1796471420: Client auto-F14A8A34-2E0E-12E3-80D8-62B69904B0BF [127.0.0.1:56780] disconnected.
+1796471433: Received PUBLISH from auto-180DEED0-A08C-7D2C-57CD-20796AFBB021 (d0, q1, r0, m4, 'aegisband/band01/action', ... (145 bytes))
+1796471433: Sending PUBACK to auto-180DEED0-A08C-7D2C-57CD-20796AFBB021 (m4, rc0)
+1796471434: Received PINGREQ from auto-180DEED0-A08C-7D2C-57CD-20796AFBB021
+1796471434: Sending PINGRESP to auto-180DEED0-A08C-7D2C-57CD-20796AFBB021
+1796471435: Received PINGREQ from auto-23D3EF90-697F-29BF-14B3-D0B6211CC9FC
+1796471435: Sending PINGRESP to auto-23D3EF90-697F-29BF-14B3-D0B6211CC9FC
+1796471458: New connection from 127.0.0.1:53075 on port 1883.
+1796471458: New client connected from 127.0.0.1:53075 as auto-F4AF9DD4-4376-4C35-4898-B7881D9BFB4C (p4, c1, k60).
+1796471458: No will message specified.
+1796471458: Sending CONNACK to auto-F4AF9DD4-4376-4C35-4898-B7881D9BFB4C (0, 0)
+1796471459: Received PUBLISH from auto-F4AF9DD4-4376-4C35-4898-B7881D9BFB4C (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1248 bytes))
+1796471459: Sending PUBLISH to auto-23D3EF90-697F-29BF-14B3-D0B6211CC9FC (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1248 bytes))
+1796471460: Received PUBLISH from auto-F4AF9DD4-4376-4C35-4898-B7881D9BFB4C (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1228 bytes))
+1796471460: Sending PUBLISH to auto-23D3EF90-697F-29BF-14B3-D0B6211CC9FC (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1228 bytes))
+1796471461: Received PUBLISH from auto-F4AF9DD4-4376-4C35-4898-B7881D9BFB4C (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1231 bytes))
+1796471461: Sending PUBLISH to auto-23D3EF90-697F-29BF-14B3-D0B6211CC9FC (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1231 bytes))
+1796471462: Received PUBLISH from auto-F4AF9DD4-4376-4C35-4898-B7881D9BFB4C (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1272 bytes))
+1796471462: Sending PUBLISH to auto-23D3EF90-697F-29BF-14B3-D0B6211CC9FC (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1272 bytes))
+1796471463: Received PUBLISH from auto-F4AF9DD4-4376-4C35-4898-B7881D9BFB4C (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1239 bytes))
+1796471463: Sending PUBLISH to auto-23D3EF90-697F-29BF-14B3-D0B6211CC9FC (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1239 bytes))
+1796471464: Received PUBLISH from auto-F4AF9DD4-4376-4C35-4898-B7881D9BFB4C (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1272 bytes))
+1796471464: Sending PUBLISH to auto-23D3EF90-697F-29BF-14B3-D0B6211CC9FC (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1272 bytes))
+1796471465: Received PUBLISH from auto-F4AF9DD4-4376-4C35-4898-B7881D9BFB4C (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1245 bytes))
+1796471465: Sending PUBLISH to auto-23D3EF90-697F-29BF-14B3-D0B6211CC9FC (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1245 bytes))
+1796471466: Received PUBLISH from auto-F4AF9DD4-4376-4C35-4898-B7881D9BFB4C (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1284 bytes))
+1796471466: Sending PUBLISH to auto-23D3EF90-697F-29BF-14B3-D0B6211CC9FC (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1284 bytes))
+1796471467: Received PUBLISH from auto-F4AF9DD4-4376-4C35-4898-B7881D9BFB4C (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1272 bytes))
+1796471467: Sending PUBLISH to auto-23D3EF90-697F-29BF-14B3-D0B6211CC9FC (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1272 bytes))
+1796471468: Received PUBLISH from auto-F4AF9DD4-4376-4C35-4898-B7881D9BFB4C (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1252 bytes))
+1796471468: Sending PUBLISH to auto-23D3EF90-697F-29BF-14B3-D0B6211CC9FC (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1252 bytes))
+1796471469: Received PUBLISH from auto-F4AF9DD4-4376-4C35-4898-B7881D9BFB4C (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1315 bytes))
+1796471469: Sending PUBLISH to auto-23D3EF90-697F-29BF-14B3-D0B6211CC9FC (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1315 bytes))
+1796471470: Received PUBLISH from auto-F4AF9DD4-4376-4C35-4898-B7881D9BFB4C (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1290 bytes))
+1796471470: Sending PUBLISH to auto-23D3EF90-697F-29BF-14B3-D0B6211CC9FC (d0, q0, r0, m0, 'aegisband/band01/accel', ... (1290 bytes))
+1796471471: Received PUBLISH from auto-F4AF9DD4-4376-4C35-4898-B7881D9BFB4C (d0, q0, r0, m0, 'aegisband/band01/accel', ... (673 bytes))
+1796471471: Sending PUBLISH to auto-23D3EF90-697F-29BF-14B3-D0B6211CC9FC (d0, q0, r0, m0, 'aegisband/band01/accel', ... (673 bytes))
+1796471471: Received PUBLISH from auto-23D3EF90-697F-29BF-14B3-D0B6211CC9FC (d0, q1, r0, m3, 'aegisband/band01/event', ... (223 bytes))
+1796471471: Sending PUBLISH to auto-180DEED0-A08C-7D2C-57CD-20796AFBB021 (d0, q1, r0, m2, 'aegisband/band01/event', ... (223 bytes))
+1796471471: Sending PUBACK to auto-23D3EF90-697F-29BF-14B3-D0B6211CC9FC (m3, rc0)
+1796471471: Received PUBACK from auto-180DEED0-A08C-7D2C-57CD-20796AFBB021 (Mid: 2, RC:0)
+1796471472: Received DISCONNECT from auto-F4AF9DD4-4376-4C35-4898-B7881D9BFB4C
+1796471472: Client auto-F4AF9DD4-4376-4C35-4898-B7881D9BFB4C [127.0.0.1:53075] disconnected.
+1796471474: Received PUBLISH from auto-180DEED0-A08C-7D2C-57CD-20796AFBB021 (d0, q1, r0, m5, 'aegisband/band01/action', ... (512 bytes))
+1796471474: Sending PUBACK to auto-180DEED0-A08C-7D2C-57CD-20796AFBB021 (m5, rc0)
+1796471494: Received PINGREQ from auto-180DEED0-A08C-7D2C-57CD-20796AFBB021
+1796471494: Sending PINGRESP to auto-180DEED0-A08C-7D2C-57CD-20796AFBB021
+1796471495: Received PINGREQ from auto-23D3EF90-697F-29BF-14B3-D0B6211CC9FC
+1796471495: Sending PINGRESP to auto-23D3EF90-697F-29BF-14B3-D0B6211CC9FC
+1796471496: Received PUBLISH from auto-180DEED0-A08C-7D2C-57CD-20796AFBB021 (d0, q1, r0, m6, 'aegisband/band01/action', ... (131 bytes))
+1796471496: Sending PUBACK to auto-180DEED0-A08C-7D2C-57CD-20796AFBB021 (m6, rc0)
+1796471554: Received PINGREQ from auto-180DEED0-A08C-7D2C-57CD-20796AFBB021
+1796471554: Sending PINGRESP to auto-180DEED0-A08C-7D2C-57CD-20796AFBB021
+1796471555: Received PINGREQ from auto-23D3EF90-697F-29BF-14B3-D0B6211CC9FC
+1796471555: Sending PINGRESP to auto-23D3EF90-697F-29BF-14B3-D0B6211CC9FC
+1796471615: Received PINGREQ from auto-180DEED0-A08C-7D2C-57CD-20796AFBB021
+1796471615: Sending PINGRESP to auto-180DEED0-A08C-7D2C-57CD-20796AFBB021
+1796471616: Received PINGREQ from auto-23D3EF90-697F-29BF-14B3-D0B6211CC9FC
+1796471616: Sending PINGRESP to auto-23D3EF90-697F-29BF-14B3-D0B6211CC9FC

@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nurses</title><link rel="stylesheet" href="/style.css">
+<main><h1>Nurses</h1><div class="grid" id="g"></div></main>
+<script src="/app.js"></script>
+<script>
+async function load(){
+  const d = await J("/api/nurses");
+  $("g").innerHTML = d.map(n => `<a class="card s2" href="/nurse/${n.id}"><h2>${esc(n.name)}</h2><small>${n.patients} patients, last 30 days</small><br>
+    <span class="k-serious">${n.serious} serious</span> &middot; <span class="k-normal">${n.normal} normal</span> &middot; <span class="k-false">${n.false} false</span></a>`).join("");
+}
+load(); setInterval(load, 3000);
+</script>

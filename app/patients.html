@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Patients</title><link rel="stylesheet" href="/style.css">
+<main><h1>Patients</h1><div class="grid" id="g"></div>
+<div style="display:flex;gap:14px;align-items:center;justify-content:center;margin-top:20px">
+<button class="btn" onclick="pg(-1)">Prev</button><span id="pi"></span><button class="btn" onclick="pg(1)">Next</button></div></main>
+<script src="/app.js"></script>
+<script>
+let d = [], p = 0; const N = 10;
+function draw(){
+  const m = Math.max(1, Math.ceil(d.length / N)); p = Math.max(0, Math.min(p, m - 1));
+  $("g").innerHTML = d.slice(p * N, p * N + N).map(x => `<a class="card s2" href="/patient/${x.id}"><b>#${x.id} ${esc(x.name)}</b><br>
+    <small>age ${x.age}${x.lives_alone ? " &middot; lives alone" : ""} &middot; ${esc(x.nurse)}</small><br>
+    <span class="k-serious">${x.serious} serious</span> &middot; <span class="k-normal">${x.normal} normal</span> &middot; <span class="k-false">${x.false} false</span></a>`).join("");
+  $("pi").textContent = "Page " + (p + 1) + " of " + m;
+}
+const pg = n => { p += n; draw(); };
+async function load(){ d = (await J("/patients")).sort((a, b) => a.id.localeCompare(b.id)); draw(); }
+load(); setInterval(load, 3000);
+</script>

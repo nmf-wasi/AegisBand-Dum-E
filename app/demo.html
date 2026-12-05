@@ -1,0 +1,35 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AegisBand demo</title><link rel="stylesheet" href="/style.css">
+<main><div class="grid">
+<div class="card s3"><h1>Live demo</h1><p class="muted">Picks a random patient and replays a recorded wrist-band clip.</p>
+<button class="btn big" onclick="play('demo')">Try demo</button> <span id="st" class="muted"></span></div>
+<div class="card"><h2>Scenarios</h2>
+<button class="btn" onclick="play('fall_u13')">Fall</button>
+<button class="btn" onclick="play('clap_u21')">Clapping</button>
+<button class="btn" onclick="play('quiet_u21')">Walking</button></div>
+<div class="card s4"><h2>Live events</h2><div id="feed"></div></div></div></main>
+<div id="toasts"></div>
+<script src="/app.js"></script>
+<script>
+const seen = new Set(); let first = true;
+async function play(k){
+  const r = await fetch(k === "demo" ? "/api/demo" : "/replay/" + k, {method:"POST"});
+  if(!r.ok) $("st").textContent = "A clip is already playing, wait a moment.";
+  refresh();
+}
+function toast(e){
+  const d = document.createElement("div"); d.className = "card alert";
+  d.innerHTML = `<a href="#" style="float:right" onclick="this.closest('.card').remove();return false">&#10005;</a>
+    <b>Possible fall (${esc(e.severity)})</b><br>${e.severity === "medium" ? "<small>The patient will be asked if they are OK. Open the patient page and click Enable voice.</small><br>" : "<small>Serious fall: the nurse is alerted, no voice check-in.</small><br>"}Patient <b>#${esc(e.patient_id)} ${esc(e.patient_name)}</b><br>
+    supervised by <b>${esc(e.nurse)}</b><br><a href="/patient/${esc(e.patient_id)}">Patient page</a> &middot; <a href="/nurse/${esc(e.nurse_id)}">${esc(e.nurse)}'s page</a>`;
+  $("toasts").prepend(d);
+}
+async function refresh(){
+  const [ev, cl] = await Promise.all([J("/api/events?live=1&limit=8"), J("/clips")]);
+  ev.slice().reverse().forEach(e => { if(!seen.has(e.event_id)){ seen.add(e.event_id); if(!first) toast(e); } });
+  first = false;
+  const a = cl.find(c => c.active);
+  $("st").textContent = a ? "Playing: " + a.label + " as patient #" + a.patient : "";
+  $("feed").innerHTML = ev.length ? rows(ev, true) : "<small>No live events yet.</small>";
+}
+refresh(); setInterval(refresh, 1000);
+</script>

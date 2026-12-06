@@ -1,11 +1,299 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nurses</title><link rel="stylesheet" href="/style.css">
-<main><h1>Nurses</h1><div class="grid" id="g"></div></main>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AegisBand nurses</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <script src="/app.js"></script>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <script>
-async function load(){
-  const d = await J("/api/nurses");
-  $("g").innerHTML = d.map(n => `<a class="card s2" href="/nurse/${n.id}"><h2>${esc(n.name)}</h2><small>${n.patients} patients, last 30 days</small><br>
-    <span class="k-serious">${n.serious} serious</span> &middot; <span class="k-normal">${n.normal} normal</span> &middot; <span class="k-false">${n.false} false</span></a>`).join("");
-}
-load(); setInterval(load, 3000);
+  tailwind.config = {
+    theme: { extend: {
+      colors: {
+        peach: '#ffb6a3', blush: '#f5d1c3', gold: '#f0bc68', fog: '#aab8bb',
+        mint: '#c4d7d1', sage: '#5f9595', cream: '#f7f3f0', ink: '#1f3a3a'
+      },
+      fontFamily: { sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'] }
+    } }
+  };
 </script>
+<style>
+  html, body { margin: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: #f7f3f0; color: #1f3a3a; font-size: 18px; overflow-x: hidden; }
+
+  @keyframes rise {
+    from { opacity: 0; translate: 0 var(--rise, 40px); }
+    to   { opacity: 1; translate: 0 0; }
+  }
+  /* Badge change: a soft settle, never a flash */
+  @keyframes settle {
+    from { opacity: .35; scale: .96; }
+    to   { opacity: 1; scale: 1; }
+  }
+  .rise { animation: rise .9s ease-out both; animation-delay: var(--d, 0ms); }
+  .settle { animation: settle .8s ease-out both; }
+
+  .lift { transition: transform .35s ease, box-shadow .35s ease; }
+  .lift:hover { transform: translateY(-6px); box-shadow: 0 24px 50px -24px rgba(31,58,58,.35); }
+  .logo { font-family: 'Instrument Serif', serif; }
+
+  a:focus-visible, button:focus-visible { outline: 3px solid #5f9595; outline-offset: 3px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body class="font-sans">
+
+  <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden">
+    <div class="absolute -left-24 -top-24 h-[420px] w-[420px] rounded-full bg-peach opacity-60 blur-3xl"></div>
+    <div class="absolute -bottom-32 -right-20 h-[480px] w-[480px] rounded-full bg-mint opacity-80 blur-3xl"></div>
+    <div class="absolute bottom-[8%] left-[30%] h-[300px] w-[300px] rounded-full bg-gold opacity-40 blur-3xl"></div>
+  </div>
+
+  <!-- sticky top bar -->
+  <header class="rise sticky top-3 z-50 mx-auto mt-3 w-[90vw] max-w-[1680px]" style="--d:0ms">
+    <div class="flex flex-wrap items-center justify-between gap-3 rounded-[32px] border border-white/80 bg-white/85 px-4 py-2 shadow-[0_20px_50px_-30px_rgba(31,58,58,.35)] backdrop-blur-xl xl:grid xl:grid-cols-[1fr_auto_1fr] xl:rounded-full xl:px-6">
+      <a href="/" class="logo inline-flex min-h-14 items-center text-2xl font-extrabold tracking-tight">AegisBand</a>
+      <nav aria-label="Main" class="order-last flex w-full flex-wrap justify-center gap-2 rounded-full bg-cream/90 p-1.5 xl:order-none xl:w-auto xl:flex-nowrap xl:gap-4">
+        <a href="/" class="inline-flex min-h-14 items-center rounded-full px-4 text-lg font-semibold transition hover:bg-blush sm:px-7">Home</a>
+        <a href="/patient" class="inline-flex min-h-14 items-center rounded-full px-4 text-lg font-semibold transition hover:bg-blush sm:px-7">Patients</a>
+        <a href="/nurse" aria-current="page" class="inline-flex min-h-14 items-center rounded-full bg-ink px-4 text-lg font-semibold text-white sm:px-7">Nurses</a>
+      </nav>
+      <a href="/demo" class="inline-flex min-h-14 items-center rounded-full border border-white bg-white px-8 text-lg font-semibold transition hover:bg-blush xl:justify-self-end">Demo</a>
+    </div>
+  </header>
+
+  <main class="mx-auto flex w-[90vw] max-w-[1680px] flex-col gap-8 pb-16 pt-8">
+
+    <!-- 1. HEADING + STATS -->
+    <section class="rise rounded-[40px] border border-white/80 bg-white/85 p-6 shadow-[0_40px_90px_-40px_rgba(31,58,58,.3)] backdrop-blur-xl sm:p-10 xl:rounded-[56px] xl:p-14" style="--d:100ms">
+      <div class="flex flex-wrap items-end justify-between gap-6">
+        <div>
+          <h1 class="text-[clamp(2.25rem,5vw,4.5rem)] font-extrabold leading-[1.02] tracking-tight">Our nurses</h1>
+          <p class="mt-4 max-w-[44ch] text-xl leading-snug">Pick a nurse to see their patients and live alerts.</p>
+          <p id="live-pill" class="mt-4 inline-flex items-center gap-2 rounded-full bg-blush px-4 py-1.5 text-lg font-semibold"></p>
+        </div>
+        <div id="stats" class="hidden grid-cols-1 gap-4 sm:grid-cols-3">
+          <div id="stat-nurses-card" class="hidden min-w-[190px] rounded-[28px] bg-cream p-5">
+            <div id="stat-nurses" class="text-5xl font-extrabold leading-none">–</div>
+            <div class="mt-2 text-lg font-semibold">Nurses</div>
+          </div>
+          <div id="stat-patients-card" class="hidden min-w-[190px] rounded-[28px] bg-cream p-5">
+            <div id="stat-patients" class="text-5xl font-extrabold leading-none">–</div>
+            <div class="mt-2 text-lg font-semibold">Patients</div>
+          </div>
+          <div id="stat-alerts-card" class="hidden min-w-[220px] rounded-[28px] bg-cream p-5">
+            <div id="stat-alerts" class="text-5xl font-extrabold leading-none">–</div>
+            <div class="mt-2 text-lg font-semibold">Active alerts</div>
+            <div id="stat-alerts-badge" class="mt-2"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. NURSE CARDS -->
+    <section aria-label="Nurses">
+      <div id="nurses-loading" class="rounded-[32px] border border-white/90 bg-white/85 p-8 text-xl font-semibold backdrop-blur-md">Loading nurses…</div>
+      <div id="nurses-error" class="hidden rounded-[32px] border border-white/90 bg-white/85 p-8 backdrop-blur-md">
+        <p class="flex items-center gap-3 text-2xl font-bold"><span data-i="warn"></span>Can't load nurses right now</p>
+        <p class="mt-2 text-lg">Check your connection, then try again.</p>
+        <button type="button" id="retry" class="mt-5 inline-flex min-h-14 items-center rounded-full bg-ink px-8 text-lg font-semibold text-white transition hover:bg-sage">Try again</button>
+      </div>
+      <div id="nurses-empty" class="hidden rounded-[32px] border border-white/90 bg-white/85 p-10 text-center backdrop-blur-md">
+        <span class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-mint" data-i="people"></span>
+        <p class="mt-4 text-2xl font-bold">No nurses yet</p>
+        <p class="mt-1 text-lg">Nurses will appear here once they're added.</p>
+      </div>
+      <ul id="nurses-list" class="hidden gap-6 sm:grid-cols-2 xl:grid-cols-3"></ul>
+      <p id="live-announce" class="sr-only" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <footer class="mx-auto flex w-[90vw] max-w-[1680px] flex-wrap items-center justify-between gap-2 pb-10 text-lg font-semibold">
+    <span>AegisBand - a course project</span>
+    <nav aria-label="Footer" class="flex gap-6">
+      <a href="/" class="inline-flex min-h-14 items-center underline underline-offset-4 transition hover:text-sage">Home</a>
+      <a href="/demo" class="inline-flex min-h-14 items-center underline underline-offset-4 transition hover:text-sage">Demo</a>
+    </nav>
+  </footer>
+
+<script>
+(function () {
+  /* ======================================================================
+     VIEW MODEL (map your JSON to this; optional fields may be left out)
+       nurse : { id, name, patientCount?, alertCount? }
+     Your own JS can drive the page by calling:
+       NurseListUI.setNurses(list)     NurseListUI.updateNurse({ id, alertCount?, patientCount?, name? })
+       NurseListUI.setLive(true|false) NurseListUI.fail()
+     ====================================================================== */
+
+  /* ===== DATA LAYER: TODO ================================================
+     Replace with your existing fetch code. No endpoint is assumed here.    */
+  function loadNurses() {
+    return Promise.all([AegisAPI.jget('/api/nurses'), AegisAPI.fetchOpenAlerts()]).then(function (r) {
+      var counts = r[1].counts;
+      return AegisAPI.nursesListVM(r[0]).map(function (n) {
+        n.alertCount = counts[n.id] || 0;
+        return n;
+      });
+    });
+  }
+  function startLive() {
+    // poll every 2 s; only touch a card when its alert count really changed
+    var last = {};
+    NurseListUI.setLive(false);
+    setInterval(function () {
+      AegisAPI.fetchOpenAlerts().then(function (r) {
+        Object.keys(r.counts).forEach(function (id) {
+          if (id in last && last[id] !== r.counts[id]) NurseListUI.updateNurse({ id: id, alertCount: r.counts[id] });
+          last[id] = r.counts[id];
+        });
+        NurseListUI.setLive(true);
+      }).catch(function () { NurseListUI.setLive(false); });
+    }, 2000);
+  }
+  /* ===== END TODO ===================================================== */
+
+  /* ===== YOUR EXISTING JS (paste here, then call NurseListUI.* from it) ===== */
+
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); };
+  function svg(d) { return '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; }
+  var I = {
+    warn:   svg('<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>'),
+    check:  svg('<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>'),
+    live:   svg('<circle cx="12" cy="12" r="3"/><path d="M6 6a8.5 8.5 0 0 0 0 12M18 6a8.5 8.5 0 0 1 0 12"/>'),
+    off:    svg('<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>'),
+    people: '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>'
+  };
+  document.querySelectorAll('[data-i]').forEach(function (el) { el.innerHTML = I[el.dataset.i] || ''; });
+
+  var AVATARS = ['bg-peach', 'bg-mint', 'bg-gold', 'bg-blush', 'bg-fog'];
+  function avatarBg(id) {
+    var h = 0, s = String(id);
+    for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+    return AVATARS[h % AVATARS.length];
+  }
+  function initials(name) {
+    var p = String(name || '').trim().split(/\s+/).filter(Boolean);
+    if (!p.length) return '?';
+    return ((p[0][0] || '') + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase();
+  }
+  function has(v) { return v != null && !isNaN(Number(v)); }
+
+  function badgeHTML(n) {
+    return n > 0
+      ? '<span class="inline-flex items-center gap-2 rounded-full bg-peach px-4 py-1.5 text-lg font-bold">' + I.warn + n + (n === 1 ? ' active alert' : ' active alerts') + '</span>'
+      : '<span class="inline-flex items-center gap-2 rounded-full bg-sage px-4 py-1.5 text-lg font-bold">' + I.check + 'All clear</span>';
+  }
+
+  var S = { nurses: null, els: {}, loaded: false };
+
+  function show(mode) {
+    ['loading', 'error', 'empty', 'list'].forEach(function (m) {
+      var el = $('nurses-' + m);
+      el.classList.toggle('hidden', m !== mode);
+      if (m === 'list') el.classList.toggle('grid', mode === 'list');
+    });
+  }
+
+  function renderStats() {
+    var list = S.nurses || [], any = false;
+    var patients = list.filter(function (n) { return has(n.patientCount); });
+    var alerts = list.filter(function (n) { return has(n.alertCount); });
+    function toggle(id, on) { $(id).classList.toggle('hidden', !on); if (on) any = true; }
+    toggle('stat-nurses-card', S.nurses != null && list.length > 0);
+    toggle('stat-patients-card', patients.length > 0);
+    toggle('stat-alerts-card', alerts.length > 0);
+    $('stat-nurses').textContent = list.length;
+    $('stat-patients').textContent = patients.reduce(function (a, n) { return a + Number(n.patientCount); }, 0);
+    var total = alerts.reduce(function (a, n) { return a + Number(n.alertCount); }, 0);
+    $('stat-alerts').textContent = total;
+    $('stat-alerts-badge').innerHTML = alerts.length ? badgeHTML(total) : '';
+    $('stats').classList.toggle('hidden', !any);
+    $('stats').classList.toggle('grid', any);
+  }
+
+  function cardHTML(n) {
+    var name = n.name || ('Nurse ' + n.id);
+    return '<span class="flex h-28 w-28 shrink-0 items-center justify-center rounded-full ' + avatarBg(n.id) + ' text-4xl font-extrabold" aria-hidden="true">' + esc(initials(n.name)) + '</span>' +
+      '<h2 class="mt-6 text-3xl font-extrabold leading-tight tracking-tight">' + esc(name) + '</h2>' +
+      (has(n.patientCount) ? '<p class="mt-2 text-xl">Supervises ' + Number(n.patientCount) + (Number(n.patientCount) === 1 ? ' patient' : ' patients') + '</p>' : '') +
+      (has(n.alertCount) ? '<div data-badge class="mt-5"></div>' : '') +
+      '<a href="/nurse/' + encodeURIComponent(n.id) + '" aria-label="Open dashboard for ' + esc(name) + '" class="mt-8 inline-flex min-h-14 items-center justify-center rounded-full bg-ink px-8 text-lg font-semibold text-white transition hover:bg-sage after:absolute after:inset-0 after:rounded-[40px]">Open dashboard</a>';
+  }
+
+  function paintBadge(el, n, animate) {
+    var b = el.querySelector('[data-badge]');
+    if (!b || !has(n.alertCount)) return;
+    var c = String(Number(n.alertCount));
+    if (b.dataset.count === c) return;
+    var first = b.dataset.count == null;
+    b.dataset.count = c;
+    b.innerHTML = badgeHTML(Number(c));
+    if (animate && !first) { b.classList.remove('settle'); void b.offsetWidth; b.classList.add('settle'); }
+  }
+
+  function renderNurses() {
+    if (!S.nurses) return;
+    if (!S.nurses.length) { show('empty'); renderStats(); return; }
+    var list = $('nurses-list'), keep = {};
+    S.nurses.forEach(function (n, i) {
+      keep[n.id] = true;
+      var el = S.els[n.id];
+      var sig = JSON.stringify([n.name, has(n.patientCount) ? n.patientCount : null, has(n.alertCount)]);
+      if (!el) {
+        el = document.createElement('li');
+        el.className = 'rise lift relative flex flex-col rounded-[40px] border border-white/90 bg-white/85 p-8 backdrop-blur-md has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-sage';
+        el.style.setProperty('--d', (i * 100) + 'ms');
+        S.els[n.id] = el;
+      }
+      if (el.dataset.sig !== sig) { el.dataset.sig = sig; el.innerHTML = cardHTML(n); }
+      paintBadge(el, n, S.loaded);
+      if (list.children[i] !== el) list.insertBefore(el, list.children[i] || null);
+    });
+    Object.keys(S.els).forEach(function (id) { if (!keep[id]) { S.els[id].remove(); delete S.els[id]; } });
+    show('list');
+    renderStats();
+  }
+
+  var NurseListUI = window.NurseListUI = {
+    setNurses: function (l) { S.nurses = l || []; renderNurses(); S.loaded = true; },
+    updateNurse: function (p) {
+      if (!S.nurses) return;
+      var n = S.nurses.find(function (x) { return String(x.id) === String(p.id); });
+      if (!n) return;
+      var before = has(n.alertCount) ? Number(n.alertCount) : null;
+      Object.keys(p).forEach(function (k) { n[k] = p[k]; });
+      if (before != null && has(n.alertCount) && Number(n.alertCount) > before) {
+        $('live-announce').textContent = (n.name || 'Nurse ' + n.id) + ' has a new alert';
+      }
+      renderNurses();
+    },
+    setLive: function (on) {
+      var p = $('live-pill');
+      p.className = 'mt-4 inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-lg font-semibold ' + (on ? 'bg-mint' : 'bg-blush');
+      p.innerHTML = on ? I.live + 'Live updates on' : I.off + 'Live updates off';
+    },
+    fail: function () { show('error'); renderStats(); $('stats').classList.add('hidden'); }
+  };
+
+  function loadAll() {
+    show('loading');
+    loadNurses().then(NurseListUI.setNurses, NurseListUI.fail);
+  }
+  $('retry').addEventListener('click', loadAll);
+
+  loadAll();
+  startLive();
+})();
+</script>
+</body>
+</html>

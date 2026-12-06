@@ -6,3 +6,5 @@ app/data/
 *.joblib
 .env
 .env
+contact_requests.jsonl
+contact_requests.jsonl

@@ -1,25 +1,424 @@
-<!doctype html>
-<html><head><meta charset="utf-8"><title>Nurse</title>
-<style>
- body{font-family:system-ui,sans-serif;max-width:640px;margin:30px auto;padding:0 12px;background:#fdf0f0}
- .card{background:#fff;border-radius:8px;padding:10px 14px;margin:8px 0;box-shadow:0 1px 3px #0002;border-left:6px solid #d64545}
- .pend{border-color:#8a2be2;background:#f6efff} small{color:#666}
- button{font-size:16px;padding:10px 16px;border:0;border-radius:8px;background:#8a2be2;color:#fff;cursor:pointer;margin-top:6px}
-</style></head><body>
-<h2>Nurse station</h2>
-<div id="pend"></div>
-<h3>Alerts (newest first)</h3><div id="alerts"></div>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AegisBand nurse dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<!-- shared API mapper (ms(), KIND, mapAlerts, mapEvent, etc.) -->
+<script src="/app.js"></script>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <script>
-const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-async function approve(id){ await fetch("/approve/"+id,{method:"POST"}); refresh(); }
-async function refresh(){
-  const [d,h] = await Promise.all([fetch("/decisions").then(r=>r.json()), fetch("/health").then(r=>r.json())]);
-  document.getElementById("pend").innerHTML = Object.keys(h.open).filter(k=>h.open[k]==="awaiting_approval").map(id=>
-    `<div class="card pend"><b>Emergency escalation needs your approval</b><br><small>event ${esc(id)}</small><br>
-     <button onclick="approve('${esc(id)}')">Approve escalation</button></div>`).join("");
-  document.getElementById("alerts").innerHTML = d.filter(r=>r.action==="alert_nurse"||(r.action==="escalate"&&r.status==="approved")).map(r=>
-    `<div class="card"><b>${r.action==="escalate"?"Escalation approved":"Possible fall"}</b>
-     <small>event ${esc(r.event_id)} · ${new Date(r.ts*1000).toLocaleTimeString()}</small><br>${esc(r.reason)}</div>`).join("") || "<small>no alerts</small>";
-}
-refresh(); setInterval(refresh,1000);
-</script></body></html>
+  tailwind.config = {
+    theme: { extend: {
+      colors: {
+        peach: '#ffb6a3', blush: '#f5d1c3', gold: '#f0bc68', fog: '#aab8bb',
+        mint: '#c4d7d1', sage: '#5f9595', cream: '#f7f3f0', ink: '#1f3a3a'
+      },
+      fontFamily: { sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'] }
+    } }
+  };
+</script>
+<style>
+  html, body { margin: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: #f7f3f0; color: #1f3a3a; font-size: 18px; overflow-x: hidden; }
+
+  @keyframes rise {
+    from { opacity: 0; translate: 0 var(--rise, 40px); }
+    to   { opacity: 1; translate: 0 0; }
+  }
+  @keyframes arrive {
+    0%   { opacity: 0; translate: 0 18px; background-color: #f5d1c3; box-shadow: 0 24px 50px -24px rgba(31,58,58,.35); }
+    35%  { opacity: 1; translate: 0 -4px; background-color: #f5d1c3; box-shadow: 0 24px 50px -24px rgba(31,58,58,.35); }
+    100% { opacity: 1; translate: 0 0;    background-color: #ffffff; box-shadow: 0 0 0 0 rgba(31,58,58,0); }
+  }
+  .rise { animation: rise .9s ease-out both; animation-delay: var(--d, 0ms); }
+  .js .reveal:not(.in) { opacity: 0; }
+  .reveal.in { animation: rise .9s ease-out both; animation-delay: var(--d, 0ms); }
+  .arrive { animation: arrive 2.4s ease-out both; }
+
+  .lift { transition: transform .35s ease, box-shadow .35s ease; }
+  .lift:hover { transform: translateY(-6px); box-shadow: 0 24px 50px -24px rgba(31,58,58,.35); }
+  .logo { font-family: 'Instrument Serif', serif; }
+
+  a:focus-visible, button:focus-visible { outline: 3px solid #5f9595; outline-offset: 3px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .js .reveal:not(.in) { opacity: 1; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body class="font-sans">
+
+  <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden">
+    <div class="absolute -left-24 -top-24 h-[420px] w-[420px] rounded-full bg-peach opacity-60 blur-3xl"></div>
+    <div class="absolute -bottom-32 -right-20 h-[480px] w-[480px] rounded-full bg-mint opacity-80 blur-3xl"></div>
+    <div class="absolute bottom-[8%] left-[30%] h-[300px] w-[300px] rounded-full bg-gold opacity-40 blur-3xl"></div>
+  </div>
+
+  <!-- sticky top bar -->
+  <header class="rise sticky top-3 z-50 mx-auto mt-3 w-[90vw] max-w-[1680px]" style="--d:0ms">
+    <div class="flex flex-wrap items-center justify-between gap-3 rounded-[32px] border border-white/80 bg-white/85 px-4 py-2 shadow-[0_20px_50px_-30px_rgba(31,58,58,.35)] backdrop-blur-xl xl:grid xl:grid-cols-[1fr_auto_1fr] xl:rounded-full xl:px-6">
+      <a href="/" class="logo inline-flex min-h-14 items-center text-2xl font-extrabold tracking-tight">AegisBand</a>
+      <nav aria-label="Main" class="order-last flex w-full flex-wrap justify-center gap-2 rounded-full bg-cream/90 p-1.5 xl:order-none xl:w-auto xl:flex-nowrap xl:gap-4">
+        <a href="/" class="inline-flex min-h-14 items-center rounded-full px-4 text-lg font-semibold transition hover:bg-blush sm:px-7">Home</a>
+        <a href="/patient" class="inline-flex min-h-14 items-center rounded-full px-4 text-lg font-semibold transition hover:bg-blush sm:px-7">Patients</a>
+        <a href="/nurse" id="nav-nurses" aria-current="page" class="inline-flex min-h-14 items-center rounded-full bg-ink px-4 text-lg font-semibold text-white sm:px-7">Nurses</a>
+      </nav>
+      <a href="/demo" class="inline-flex min-h-14 items-center rounded-full border border-white bg-white px-8 text-lg font-semibold transition hover:bg-blush xl:justify-self-end">Demo</a>
+    </div>
+  </header>
+
+  <main class="mx-auto grid w-[90vw] max-w-[1680px] gap-6 pb-16 pt-8 xl:grid-cols-12">
+
+    <!-- 1. HEADER CARD -->
+    <section class="rise rounded-[40px] border border-white/80 bg-white/85 p-6 shadow-[0_40px_90px_-40px_rgba(31,58,58,.3)] backdrop-blur-xl sm:p-8 xl:col-span-12 xl:rounded-[48px] xl:p-10" style="--d:100ms" aria-label="Nurse summary">
+      <div class="flex flex-wrap items-center justify-between gap-6">
+        <div>
+          <h1 id="nurse-name" class="text-[clamp(2rem,4vw,3.75rem)] font-extrabold leading-tight tracking-tight">Nurse dashboard</h1>
+          <p id="live-pill" class="mt-3 inline-flex items-center gap-2 rounded-full bg-blush px-4 py-1.5 text-lg font-semibold"></p>
+        </div>
+        <div class="flex flex-wrap gap-4">
+          <div class="min-w-[200px] rounded-[28px] bg-cream p-5">
+            <div id="stat-patients" class="text-5xl font-extrabold leading-none">–</div>
+            <div class="mt-2 text-lg font-semibold">Patients</div>
+          </div>
+          <div class="min-w-[240px] rounded-[28px] bg-cream p-5">
+            <div id="stat-alerts" class="text-5xl font-extrabold leading-none">–</div>
+            <div class="mt-2 text-lg font-semibold">Active alerts</div>
+            <div id="alert-badge" class="mt-2"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. LIVE ALERTS -->
+    <section id="alerts-card" class="rise rounded-[40px] border border-white/90 bg-white/85 p-5 backdrop-blur-md sm:p-8 xl:col-span-8 xl:rounded-[48px]" style="--d:200ms" aria-labelledby="alerts-h">
+      <h2 id="alerts-h" class="text-3xl font-extrabold tracking-tight">Live alerts</h2>
+      <div id="alerts-loading" class="mt-6 rounded-[24px] bg-cream p-6 text-lg font-semibold">Loading alerts…</div>
+      <div id="alerts-error" class="mt-6 hidden rounded-[24px] bg-cream p-6">
+        <p class="flex items-center gap-3 text-xl font-bold"><span data-i="warn"></span>Can't check alerts right now</p>
+        <p class="mt-2 text-lg leading-snug">Don't rely on this page until it loads again.</p>
+        <button type="button" data-retry class="mt-4 inline-flex min-h-14 items-center rounded-full bg-ink px-8 text-lg font-semibold text-white transition hover:bg-sage">Try again</button>
+      </div>
+      <div id="alerts-empty" class="mt-6 hidden rounded-[24px] bg-cream p-8 text-center">
+        <span class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-mint" data-i="calm"></span>
+        <p class="mt-4 text-2xl font-bold">No active alerts</p>
+        <p class="mt-1 text-lg">Everyone on your list is okay right now.</p>
+      </div>
+      <ul id="alerts-list" class="mt-6 hidden space-y-4"></ul>
+      <p id="live-announce" class="sr-only" role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- 3. MY PATIENTS -->
+    <section class="rise rounded-[40px] border border-white/90 bg-white/85 p-5 backdrop-blur-md sm:p-8 xl:col-span-4 xl:rounded-[48px]" style="--d:300ms" aria-labelledby="patients-h">
+      <h2 id="patients-h" class="text-3xl font-extrabold tracking-tight">My patients</h2>
+      <div id="patients-loading" class="mt-6 rounded-[24px] bg-cream p-6 text-lg font-semibold">Loading patients…</div>
+      <div id="patients-error" class="mt-6 hidden rounded-[24px] bg-cream p-6">
+        <p class="flex items-center gap-3 text-xl font-bold"><span data-i="warn"></span>Can't load patients</p>
+        <button type="button" data-retry class="mt-4 inline-flex min-h-14 items-center rounded-full bg-ink px-8 text-lg font-semibold text-white transition hover:bg-sage">Try again</button>
+      </div>
+      <div id="patients-empty" class="mt-6 hidden rounded-[24px] bg-cream p-6 text-lg font-semibold">No patients assigned.</div>
+      <ul id="patients-list" class="mt-6 hidden max-h-[640px] grid-cols-1 gap-3 overflow-auto pr-1 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2"></ul>
+    </section>
+
+    <!-- 4. RECENT EVENTS -->
+    <section class="reveal rounded-[40px] border border-white/90 bg-white/85 p-5 backdrop-blur-md sm:p-8 xl:col-span-12 xl:rounded-[48px]" aria-labelledby="events-h">
+      <h2 id="events-h" class="text-3xl font-extrabold tracking-tight">Recent events</h2>
+      <div id="events-loading" class="mt-6 rounded-[24px] bg-cream p-6 text-lg font-semibold">Loading events…</div>
+      <div id="events-error" class="mt-6 hidden rounded-[24px] bg-cream p-6">
+        <p class="flex items-center gap-3 text-xl font-bold"><span data-i="warn"></span>Can't load events</p>
+        <button type="button" data-retry class="mt-4 inline-flex min-h-14 items-center rounded-full bg-ink px-8 text-lg font-semibold text-white transition hover:bg-sage">Try again</button>
+      </div>
+      <div id="events-empty" class="mt-6 hidden rounded-[24px] bg-cream p-6 text-lg font-semibold">No recent events.</div>
+      <ul id="events-list" class="mt-6 hidden max-h-[440px] space-y-3 overflow-auto pr-1"></ul>
+    </section>
+  </main>
+
+  <footer class="mx-auto flex w-[90vw] max-w-[1680px] flex-wrap items-center justify-between gap-2 pb-10 text-lg font-semibold">
+    <span>AegisBand - a course project</span>
+    <nav aria-label="Footer" class="flex gap-6">
+      <a href="/" class="inline-flex min-h-14 items-center underline underline-offset-4 transition hover:text-sage">Home</a>
+      <a href="/demo" class="inline-flex min-h-14 items-center underline underline-offset-4 transition hover:text-sage">Demo</a>
+    </nav>
+  </footer>
+
+<script>
+(function () {
+  document.documentElement.classList.add('js');
+
+  /* ======================================================================
+     VIEW MODEL
+       nurse    : { name }
+       patient  : { id, name }
+       alert    : { id, patientId, patientName, severity:{label, level},
+                    time, decision, reason, approval:'pending'|'approved'|'none',
+                    active:boolean }
+       event    : { time, patientId, patientName, type, action }
+     ====================================================================== */
+
+  var NURSE_ID = decodeURIComponent(location.pathname.replace(/\/+$/, '').split('/').pop() || '');
+  
+
+  /* ===== DATA LAYER (wired to cloud.py) ================================= */
+  // Single source: GET /api/nurse/{nid}
+  // → { nurse:{id,name}, patients:[...], open:[...], recent:[...] }
+  function loadNurse(id) {
+    return AegisAPI.jget('/api/nurse/' + encodeURIComponent(id)).then(function (d) { return d.nurse; });
+  }
+  function loadPatients(id) {
+    return AegisAPI.jget('/api/nurse/' + encodeURIComponent(id)).then(function (d) {
+      return (d.patients || []).map(AegisAPI.mapNursePatient);
+    });
+  }
+  function loadAlerts(id) {
+    return AegisAPI.jget('/api/nurse/' + encodeURIComponent(id)).then(function (d) {
+      return AegisAPI.enrichAlerts(AegisAPI.mapAlerts(d.open, d.recent, d.patients || []));
+    });
+  }
+  function loadEvents(id) {
+    return AegisAPI.jget('/api/nurse/' + encodeURIComponent(id)).then(function (d) {
+      return (d.recent || []).map(AegisAPI.mapEvent);
+    });
+  }
+  function approveAlert(alertId) {
+    return fetch('/approve/' + encodeURIComponent(alertId), { method: 'POST' }).then(function (r) {
+      if (!r.ok) throw new Error('approve failed: ' + r.status);
+    });
+  }
+
+  var _liveTimer = null;
+  var _lastSig = '';
+  function startLive() {
+    if (_liveTimer) clearInterval(_liveTimer);
+    _liveTimer = setInterval(function () {
+      AegisAPI.jget('/api/nurse/' + encodeURIComponent(NURSE_ID)).then(function (d) {
+        return AegisAPI.enrichAlerts(AegisAPI.mapAlerts(d.open, d.recent, d.patients || [])).then(function (alerts) {
+          // Re-apply locally-approved ids so a poll can't resurrect "pending".
+          alerts = alerts.map(function (a) {
+            return S.approved.has(String(a.id)) ? Object.assign({}, a, { approval: 'approved' }) : a;
+          });
+          var sig = JSON.stringify(alerts.map(function (a) { return [a.id, a.approval, a.time, a.decision, a.reason]; }));
+          if (sig !== _lastSig) { _lastSig = sig; NurseUI.setAlerts(alerts); }
+          NurseUI.setLive(true);
+        });
+      }).catch(function () { NurseUI.setLive(false); });
+    }, 2000);
+  }
+  /* ===== END DATA LAYER ================================================ */
+
+  /* ---------- helpers ---------- */
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); };
+  function svg(d) { return '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; }
+  var I = {
+    warn:  svg('<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>'),
+    circ:  svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16h.01"/>'),
+    info:  svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'),
+    check: svg('<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>'),
+    calm:  '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg>',
+    live:  svg('<circle cx="12" cy="12" r="3"/><path d="M6 6a8.5 8.5 0 0 0 0 12M18 6a8.5 8.5 0 0 1 0 12"/>'),
+    off:   svg('<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>')
+  };
+  document.querySelectorAll('[data-i]').forEach(function (el) { el.innerHTML = I[el.dataset.i] || ''; });
+
+  function badge(bg, icon, label) {
+    return '<span class="inline-flex items-center gap-2 rounded-full ' + bg + ' px-4 py-1.5 text-lg font-semibold">' + icon + esc(label) + '</span>';
+  }
+  var SEV = {
+    high:    { bg: 'bg-peach', bar: '#ffb6a3', icon: I.warn },
+    medium:  { bg: 'bg-gold',  bar: '#f0bc68', icon: I.circ },
+    low:     { bg: 'bg-mint',  bar: '#c4d7d1', icon: I.info },
+    unknown: { bg: 'bg-fog',   bar: '#aab8bb', icon: I.info }
+  };
+  function fmtTime(t) {
+    var d = new Date(t);
+    if (isNaN(d)) return esc(t);
+    return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  }
+  function ts(t) { var d = new Date(t); return isNaN(d) ? 0 : d.getTime(); }
+  function pLabel(id, name) { return 'Patient ' + esc(id) + (name ? ' – ' + esc(name) : ''); }
+  function pLink(id) { return '/patient/' + encodeURIComponent(id); }
+
+  /* ---------- state ---------- */
+  var S = {
+    nurse: null, patients: null, alerts: null, events: null,
+    ui: {}, seen: null, fresh: {}, els: {},
+    approved: new Set()   // event_ids we approved locally — poll must not overwrite
+  };
+
+  function showSec(name, mode) {
+    ['loading', 'error', 'empty', 'list'].forEach(function (m) {
+      var el = $(name + '-' + m);
+      if (el) el.classList.toggle('hidden', m !== mode);
+    });
+    var list = $(name + '-list');
+    if (list && mode === 'list' && name === 'patients') list.classList.add('grid');
+  }
+
+  /* ---------- render: header ---------- */
+  function activeIds() {
+    var set = {};
+    (S.alerts || []).forEach(function (a) { if (a.active !== false) set[a.patientId] = true; });
+    return set;
+  }
+  function renderHeader() {
+    $('nurse-name').textContent = (S.nurse && S.nurse.name) ? S.nurse.name : 'Nurse dashboard';
+    $('stat-patients').textContent = S.patients ? S.patients.length : '–';
+    var n = S.alerts ? S.alerts.filter(function (a) { return a.active !== false; }).length : null;
+    $('stat-alerts').textContent = n == null ? '–' : n;
+    $('alert-badge').innerHTML = n == null ? '' : (n > 0 ? badge('bg-peach', I.warn, 'Needs attention') : badge('bg-mint', I.check, 'All clear'));
+  }
+
+  /* ---------- render: alerts ---------- */
+  function alertHTML(a) {
+    var u = S.ui[a.id] || {}, sv = a.severity || {}, st = SEV[sv.level] || SEV.unknown, action = '';
+    if (a.approval === 'pending') {
+      action = '<button type="button" data-approve="' + esc(a.id) + '" class="inline-flex min-h-14 items-center rounded-full bg-ink px-8 text-lg font-semibold text-white transition hover:bg-sage disabled:cursor-not-allowed disabled:opacity-60"' + (u.busy ? ' disabled' : '') + '>' + (u.busy ? 'Approving…' : 'Approve escalation') + '</button>' +
+        (u.err ? '<p class="mt-2 flex items-center gap-2 text-lg font-semibold" role="alert">' + I.warn + esc(u.err) + '</p>' : '');
+    } else if (a.approval === 'approved') {
+      action = badge('bg-mint', I.check, 'Approved');
+    }
+    return '<div class="flex flex-wrap items-center gap-x-4 gap-y-2">' + badge(st.bg, st.icon, sv.label || 'Alert') +
+        '<span class="text-lg font-semibold" title="' + esc(a.time) + '">' + fmtTime(a.time) + '</span>' +
+        '<a href="' + pLink(a.patientId) + '" class="text-xl font-bold underline underline-offset-4 transition hover:text-sage">' + pLabel(a.patientId, a.patientName) + '</a></div>' +
+      '<div class="mt-3 flex flex-wrap items-end justify-between gap-4"><div class="min-w-0 max-w-[60ch]">' +
+        '<p class="text-lg font-bold">Agent decision: <span class="font-semibold">' + esc(a.decision) + '</span></p>' +
+        '<p class="mt-1 text-lg leading-snug">Reason: ' + esc(a.reason) + '</p></div>' +
+        '<div>' + action + '</div></div>';
+  }
+  function renderAlerts() {
+    if (!S.alerts) return;
+    var list = $('alerts-list'), items = S.alerts.slice().sort(function (a, b) {
+      var pa = a.approval === 'pending' ? 0 : 1, pb = b.approval === 'pending' ? 0 : 1;
+      return pa - pb || ts(b.time) - ts(a.time);
+    });
+    if (!items.length) { showSec('alerts', 'empty'); list.innerHTML = ''; S.els = {}; return; }
+    showSec('alerts', 'list');
+    var keep = {};
+    items.forEach(function (a, i) {
+      keep[a.id] = true;
+      var el = S.els[a.id], sig = JSON.stringify([a, S.ui[a.id] || null]);
+      if (!el) {
+        el = document.createElement('li');
+        el.className = 'rounded-[28px] border border-white bg-white p-5 sm:p-6' + (S.fresh[a.id] ? ' arrive' : '');
+        delete S.fresh[a.id];
+        S.els[a.id] = el;
+      }
+      el.style.borderLeft = '8px solid ' + (SEV[(a.severity || {}).level] || SEV.unknown).bar;
+      if (el.dataset.sig !== sig) { el.dataset.sig = sig; el.innerHTML = alertHTML(a); }
+      if (list.children[i] !== el) list.insertBefore(el, list.children[i] || null);
+    });
+    Object.keys(S.els).forEach(function (id) { if (!keep[id]) { S.els[id].remove(); delete S.els[id]; } });
+  }
+
+  /* ---------- render: patients ---------- */
+  function renderPatients() {
+    if (!S.patients) return;
+    if (!S.patients.length) { showSec('patients', 'empty'); return; }
+    var act = activeIds();
+    var items = S.patients.slice().sort(function (a, b) { return (act[b.id] ? 1 : 0) - (act[a.id] ? 1 : 0); });
+    $('patients-list').innerHTML = items.map(function (p) {
+      var on = !!act[p.id];
+      return '<li><a href="' + pLink(p.id) + '" class="lift flex min-h-14 flex-col gap-2 rounded-[24px] border border-white bg-white p-4 transition hover:bg-cream">' +
+        '<span class="text-lg font-bold leading-snug">' + (p.name ? esc(p.name) : 'Patient ' + esc(p.id)) + '</span>' +
+        '<span class="text-lg">Patient ' + esc(p.id) + '</span>' +
+        (on ? badge('bg-peach', I.warn, 'Alert active') : badge('bg-mint', I.check, 'OK')) + '</a></li>';
+    }).join('');
+    showSec('patients', 'list');
+  }
+
+  /* ---------- render: events ---------- */
+  function renderEvents() {
+    if (!S.events) return;
+    if (!S.events.length) { showSec('events', 'empty'); return; }
+    var items = S.events.slice().sort(function (a, b) { return ts(b.time) - ts(a.time); });
+    $('events-list').innerHTML = items.map(function (e) {
+      return '<li class="rounded-[24px] bg-white p-4"><div class="flex flex-wrap items-center gap-x-4 gap-y-1">' +
+        '<span class="text-lg font-bold" title="' + esc(e.time) + '">' + fmtTime(e.time) + '</span>' +
+        '<a href="' + pLink(e.patientId) + '" class="text-lg font-bold underline underline-offset-4 transition hover:text-sage">' + pLabel(e.patientId, e.patientName) + '</a></div>' +
+        '<p class="mt-1 text-lg leading-snug"><span class="font-semibold">Type:</span> ' + esc(e.type) + '</p>' +
+        '<p class="text-lg leading-snug"><span class="font-semibold">Action taken:</span> ' + esc(e.action) + '</p></li>';
+    }).join('');
+    showSec('events', 'list');
+  }
+
+  /* ---------- public API ---------- */
+  var NurseUI = window.NurseUI = {
+    setNurse: function (n) { S.nurse = n; renderHeader(); },
+    setPatients: function (l) { S.patients = l || []; renderPatients(); renderHeader(); },
+    setAlerts: function (l) {
+      l = (l || []).map(function (a) {
+        return S.approved.has(String(a.id)) ? Object.assign({}, a, { approval: 'approved' }) : a;
+      });
+      if (S.seen) l.forEach(function (a) { if (!S.seen[a.id]) { S.fresh[a.id] = true; announce(a); } });
+      S.seen = S.seen || {};
+      l.forEach(function (a) { S.seen[a.id] = true; });
+      S.alerts = l; renderAlerts(); renderPatients(); renderHeader();
+    },
+    upsertAlert: function (a) {
+      if (S.approved.has(String(a.id))) a = Object.assign({}, a, { approval: 'approved' });
+      if (!S.alerts) S.alerts = [];
+      if (!S.seen) S.seen = {};
+      if (!S.seen[a.id]) { S.seen[a.id] = true; S.fresh[a.id] = true; announce(a); }
+      var i = S.alerts.findIndex(function (x) { return x.id === a.id; });
+      if (i >= 0) S.alerts[i] = a; else S.alerts.push(a);
+      renderAlerts(); renderPatients(); renderHeader();
+    },
+    setEvents: function (l) { S.events = l || []; renderEvents(); },
+    setLive: function (on) {
+      var p = $('live-pill');
+      p.className = 'mt-3 inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-lg font-semibold ' + (on ? 'bg-mint' : 'bg-blush');
+      p.innerHTML = on ? I.live + 'Live updates on' : I.off + 'Live updates off';
+    },
+    fail: function (name) { showSec(name, 'error'); }
+  };
+  function announce(a) { $('live-announce').textContent = 'New alert for ' + 'Patient ' + a.patientId; }
+
+  /* ---------- approve ---------- */
+  $('alerts-list').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-approve]');
+    if (!b || b.disabled) return;
+    var id = b.getAttribute('data-approve');
+    var a = (S.alerts || []).find(function (x) { return String(x.id) === id; });
+    if (!a) return;
+    S.ui[a.id] = { busy: true }; renderAlerts();
+    Promise.resolve().then(function () { return approveAlert(a.id); }).then(function () {
+      S.approved.add(String(a.id));     // never let poll overwrite this
+      a.approval = 'approved';
+      delete S.ui[a.id];
+      renderAlerts();
+    }, function () {
+      S.ui[a.id] = { err: "Couldn't approve. Please try again." }; renderAlerts();
+    });
+  });
+
+  /* ---------- load ---------- */
+  function loadAll() {
+    ['alerts', 'patients', 'events'].forEach(function (k) { showSec(k, 'loading'); });
+    loadNurse(NURSE_ID).then(NurseUI.setNurse, function () { renderHeader(); });
+    loadPatients(NURSE_ID).then(NurseUI.setPatients, function () { NurseUI.fail('patients'); });
+    loadAlerts(NURSE_ID).then(NurseUI.setAlerts, function () { NurseUI.fail('alerts'); });
+    loadEvents(NURSE_ID).then(NurseUI.setEvents, function () { NurseUI.fail('events'); });
+  }
+  document.querySelectorAll('[data-retry]').forEach(function (b) { b.addEventListener('click', loadAll); });
+
+  /* ---------- scroll reveal ---------- */
+  var rv = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } }); }, { threshold: 0.1 });
+    rv.forEach(function (el) { io.observe(el); });
+  } else { rv.forEach(function (el) { el.classList.add('in'); }); }
+
+  renderHeader();
+  loadAll();
+  startLive();
+})();
+</script>
+</body>
+</html>

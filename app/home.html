@@ -1,6 +1,448 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AegisBand</title><link rel="stylesheet" href="/style.css">
-<main><div class="card" style="margin-top:8vh;text-align:center;padding:70px 20px">
-<h1 style="font-size:54px">AegisBand</h1>
-<p class="muted">AI fall triage for elderly care. A wrist band detects, an agent decides, humans approve.</p>
-<p><a class="btn big" href="/demo">Try the demo</a></p></div></main>
-<script src="/app.js"></script>
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>AegisBand</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+            rel="stylesheet"
+        />
+        <script src="/app.js"></script>
+        <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+        <script>
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        colors: {
+                            peach: "#ffb6a3",
+                            blush: "#f5d1c3",
+                            gold: "#f0bc68",
+                            fog: "#aab8bb",
+                            mint: "#c4d7d1",
+                            sage: "#5f9595",
+                            cream: "#f7f3f0",
+                            ink: "#1f3a3a",
+                        },
+                        fontFamily: {
+                            sans: [
+                                '"Plus Jakarta Sans"',
+                                "system-ui",
+                                "sans-serif",
+                            ],
+                        },
+                    },
+                },
+            };
+        </script>
+        <style>
+            html,
+            body {
+                margin: 0;
+            }
+            body {
+                background: #f7f3f0;
+                color: #1f3a3a;
+                font-size: 18px;
+            }
+            @media (min-width: 1280px) {
+                body {
+                    height: 100vh;
+                    overflow: hidden;
+                }
+            }
+
+            /* Entrance: element starts lower with opacity 0, rises into place */
+            @keyframes rise {
+                from {
+                    opacity: 0;
+                    translate: 0 var(--rise, 40px);
+                }
+                to {
+                    opacity: 1;
+                    translate: 0 0;
+                }
+            }
+            @keyframes floatBand {
+                0%,
+                100% {
+                    translate: 0 0;
+                }
+                25% {
+                    translate: 0 -12px;
+                }
+                75% {
+                    translate: 0 12px;
+                }
+            }
+            @keyframes floatCard {
+                0%,
+                100% {
+                    translate: 0 0;
+                }
+                25% {
+                    translate: 0 -6px;
+                }
+                75% {
+                    translate: 0 6px;
+                }
+            }
+            @keyframes breathe {
+                0%,
+                100% {
+                    scale: 1;
+                    opacity: 0.2;
+                }
+                25% {
+                    scale: 0.85;
+                    opacity: 0.12;
+                }
+                75% {
+                    scale: 1.08;
+                    opacity: 0.28;
+                }
+            }
+
+            .rise {
+                animation: rise 0.9s ease-out both;
+                animation-delay: var(--d, 0ms);
+            }
+            .float-band {
+                animation: floatBand 5.5s ease-in-out infinite;
+                animation-delay: calc(var(--d, 0ms) + 900ms);
+            }
+            .band-shadow {
+                animation: breathe 5.5s ease-in-out infinite;
+                animation-delay: calc(var(--d, 0ms) + 900ms);
+            }
+            .float-card {
+                animation-name: rise, floatCard;
+                animation-duration: 0.9s, var(--f, 7s);
+                animation-timing-function: ease-out, ease-in-out;
+                animation-delay:
+                    var(--d, 0ms), calc(var(--d, 0ms) + 900ms + var(--o, 0s));
+                animation-iteration-count: 1, infinite;
+                animation-fill-mode: both, none;
+            }
+
+            .lift {
+                transition:
+                    transform 0.35s ease,
+                    box-shadow 0.35s ease;
+            }
+            .lift:hover {
+                transform: translateY(-6px);
+                box-shadow: 0 24px 50px -24px rgba(31, 58, 58, 0.35);
+            }
+
+            .logo {
+                font-family: "Instrument Serif", serif;
+            }
+
+            a:focus-visible,
+            button:focus-visible {
+                outline: 3px solid #5f9595;
+                outline-offset: 3px;
+            }
+
+            @media (prefers-reduced-motion: reduce) {
+                *,
+                *::before,
+                *::after {
+                    animation: none !important;
+                    transition: none !important;
+                }
+            }
+        </style>
+    </head>
+    <body class="font-sans xl:grid xl:place-items-center">
+        <!-- soft blurred blobs -->
+        <div
+            aria-hidden="true"
+            class="pointer-events-none fixed inset-0 overflow-hidden"
+        >
+            <div
+                class="absolute -left-24 -top-24 h-[420px] w-[420px] rounded-full bg-peach opacity-60 blur-3xl"
+            ></div>
+            <div
+                class="absolute -bottom-32 -right-20 h-[480px] w-[480px] rounded-full bg-mint opacity-80 blur-3xl"
+            ></div>
+            <div
+                class="absolute bottom-[8%] left-[30%] h-[300px] w-[300px] rounded-full bg-gold opacity-40 blur-3xl"
+            ></div>
+        </div>
+
+        <!-- frame -->
+        <main
+            class="rise relative z-10 m-3 flex flex-col gap-6 overflow-hidden rounded-[40px] border border-white/80 bg-white/55 p-5 shadow-[0_40px_90px_-40px_rgba(31,58,58,.3)] backdrop-blur-xl sm:m-5 sm:p-8 xl:m-0 xl:block xl:h-[90vh] xl:w-[90vw] xl:rounded-[56px] xl:p-0"
+            style="--d: 0ms"
+        >
+            <!-- top bar -->
+            <header
+                class="flex flex-wrap items-center justify-between gap-3 xl:contents"
+            >
+                <a
+                    href="/"
+                    class="logo rise inline-flex min-h-14 items-center text-2xl font-extrabold tracking-tight xl:absolute xl:left-8 xl:top-8"
+                    style="--d: 100ms"
+                    >AegisBand</a
+                >
+
+                <a
+                    href="/business#contact"
+                    class="rise inline-flex min-h-14 items-center rounded-full border border-white bg-white/80 px-8 text-lg font-semibold transition hover:bg-blush xl:absolute xl:right-8 xl:top-8"
+                    style="--d: 100ms"
+                    >Get in touch</a
+                >
+
+                <nav
+                    aria-label="Main"
+                    class="rise order-last flex w-full flex-wrap justify-center gap-3 rounded-[32px] bg-cream/90 p-1.5 xl:flex-nowrap xl:gap-4 xl:absolute xl:left-1/2 xl:top-0 xl:order-none xl:w-auto xl:-translate-x-1/2 xl:rounded-b-[40px] xl:rounded-t-none xl:px-4 xl:pb-3 xl:pt-0"
+                    style="--d: 100ms"
+                >
+                    <a
+                        href="/"
+                        aria-current="page"
+                        class="inline-flex min-h-14 items-center rounded-full bg-ink px-7 text-lg font-semibold text-white"
+                        >Home</a
+                    >
+                    <a
+                        href="/demo"
+                        class="inline-flex min-h-14 items-center rounded-full px-7 text-lg font-semibold transition hover:bg-blush"
+                        >Demo</a
+                    >
+                    <a
+                        href="/business"
+                        class="inline-flex min-h-14 items-center rounded-full px-7 text-lg font-semibold transition hover:bg-blush"
+                        >For business</a
+                    >
+                </nav>
+            </header>
+
+            <!-- headline (sits above the band so it stays readable) -->
+            <h1
+                class="rise text-center text-[clamp(2.5rem,11vw,4.5rem)] font-extrabold leading-[0.98] tracking-tight xl:absolute xl:inset-x-0 xl:top-[14vh] xl:z-20 xl:[font-size:min(4.6vw,8.2vh)]"
+                style="--d: 200ms"
+            >
+                Quietly watching over<br />the ones who raised you.
+            </h1>
+
+            <!-- band -->
+            <div
+                class="rise pointer-events-none relative mx-auto flex w-full max-w-[560px] justify-center xl:absolute xl:inset-x-0 xl:top-[22vh] xl:z-10 xl:h-[68vh] xl:max-w-none"
+                style="--d: 600ms; --rise: 90px"
+            >
+                <div class="relative flex xl:h-full">
+                    <div
+                        aria-hidden="true"
+                        class="band-shadow absolute left-[51%] top-[89%] h-[4%] w-[28%] -translate-x-1/2 rounded-full bg-ink blur-xl"
+                    ></div>
+                    <img
+                        src="./static/band.png"
+                        alt="AegisBand wrist band showing a Fall Detected alert"
+                        class="float-band block h-auto w-full xl:h-full xl:w-auto xl:max-w-none"
+                        draggable="false"
+                    />
+                </div>
+            </div>
+
+            <!-- bottom-left white card -->
+            <section
+                class="float-card lift relative z-20 rounded-[32px] bg-white p-7 shadow-[0_20px_50px_-30px_rgba(31,58,58,.35)] xl:absolute xl:bottom-8 xl:left-8 xl:w-[340px]"
+                style="--d: 300ms; --f: 7s; --o: 0s"
+            >
+                <h2 class="text-xl font-bold leading-snug">
+                    Care that reacts in seconds
+                </h2>
+                <p class="mt-2 text-lg leading-snug">
+                    So they can live independently, and you can breathe easy.
+                </p>
+                <div class="mt-4 flex items-end justify-between gap-4">
+                    <div>
+                        <div
+                            class="text-6xl font-extrabold leading-none tracking-tight"
+                        >
+                            ~2.5 <span class="text-4xl text-sage">s</span>
+                        </div>
+                        <div class="mt-1 text-lg font-medium">
+                            median detection delay
+                        </div>
+                    </div>
+                    <a
+                        href="/demo"
+                        aria-label="Open the demo"
+                        class="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-ink text-white transition hover:bg-sage"
+                    >
+                        <svg
+                            width="24"
+                            height="24"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        >
+                            <path d="M7 17L17 7M8 7h9v9" />
+                        </svg>
+                    </a>
+                </div>
+            </section>
+
+            <!-- right glass card -->
+            <section
+                class="float-card lift relative z-20 rounded-[32px] border border-white/90 bg-white/60 p-7 backdrop-blur-md xl:absolute xl:right-8 xl:top-[40vh] xl:w-[330px]"
+                style="--d: 400ms; --f: 6.5s; --o: -1.2s"
+            >
+                <h2 class="text-xl font-bold">How AegisBand helps</h2>
+                <ul class="mt-4 space-y-3">
+                    <li class="flex items-center gap-4">
+                        <span
+                            class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-mint text-ink"
+                        >
+                            <svg
+                                width="24"
+                                height="24"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            >
+                                <rect
+                                    x="7"
+                                    y="6"
+                                    width="10"
+                                    height="12"
+                                    rx="3"
+                                />
+                                <path d="M9 6l1-3h4l1 3M9 18l1 3h4l1-3" />
+                            </svg>
+                        </span>
+                        <span class="text-lg font-semibold leading-snug"
+                            >Spots falls and filters false alarms</span
+                        >
+                    </li>
+                    <li class="flex items-center gap-4">
+                        <span
+                            class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-blush text-ink"
+                        >
+                            <svg
+                                width="24"
+                                height="24"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            >
+                                <path
+                                    d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"
+                                />
+                                <path d="M9 12h.01M12 12h.01M15 12h.01" />
+                            </svg>
+                        </span>
+                        <span class="text-lg font-semibold leading-snug"
+                            >Asks the patient if they're okay</span
+                        >
+                    </li>
+                    <li class="flex items-center gap-4">
+                        <span
+                            class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gold text-ink"
+                        >
+                            <svg
+                                width="24"
+                                height="24"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            >
+                                <path d="M18 16v-5a6 6 0 0 0-12 0v5l-2 2h16z" />
+                                <path d="M10 21h4" />
+                            </svg>
+                        </span>
+                        <span class="text-lg font-semibold leading-snug"
+                            >Alerts the nurse for approval</span
+                        >
+                    </li>
+                </ul>
+            </section>
+
+            <!-- left icon rail -->
+            <nav
+                aria-label="Sections"
+                class="rise relative z-20 flex justify-around gap-2 rounded-[36px] bg-ink p-3 text-white xl:absolute xl:left-8 xl:top-[16vh] xl:w-[128px] xl:gap-4 xl:flex-col xl:justify-start"
+                style="--d: 500ms"
+            >
+                <a
+                    href="/"
+                    aria-current="page"
+                    class="flex min-h-20 flex-1 flex-col items-center justify-center gap-0.5 rounded-[28px] bg-sage px-1 py-2 xl:px-3 text-lg font-semibold leading-tight xl:flex-none"
+                >
+                    <svg
+                        width="28"
+                        height="28"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    >
+                        <path
+                            d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"
+                        />
+                    </svg>
+                    Home
+                </a>
+                <a
+                    href="/nurse"
+                    class="flex min-h-20 flex-1 flex-col items-center justify-center gap-0.5 rounded-[28px] px-1 py-2 xl:px-3 text-lg font-semibold leading-tight transition hover:bg-white/15 xl:flex-none"
+                >
+                    <svg
+                        width="28"
+                        height="28"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    >
+                        <circle cx="12" cy="8" r="4" />
+                        <path d="M4 21c0-4 4-6 8-6s8 2 8 6M12 6v4M10 8h4" />
+                    </svg>
+                    Nurse
+                </a>
+                <a
+                    href="/patient"
+                    class="flex min-h-20 flex-1 flex-col items-center justify-center gap-0.5 rounded-[28px] px-1 py-2 xl:px-3 text-lg font-semibold leading-tight transition hover:bg-white/15 xl:flex-none"
+                >
+                    <svg
+                        width="28"
+                        height="28"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    >
+                        <path
+                            d="M3 18V7M3 14h18v4M21 18v-5a3 3 0 0 0-3-3h-7v4"
+                        />
+                        <circle cx="7" cy="11" r="2" />
+                    </svg>
+                    Patient
+                </a>
+            </nav>
+        </main>
+    </body>
+</html>

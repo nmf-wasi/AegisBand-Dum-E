@@ -1,50 +1,372 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AegisBand live demo</title>
-<style>
- body{margin:0;min-height:100vh;background:#252629;color:#fff;font-family:system-ui,sans-serif}
- main{max-width:1000px;margin:0 auto;padding:24px 16px}
- .card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:18px;margin-bottom:14px;backdrop-filter:blur(12px)}
- button{font:inherit;color:#fff;background:#57e1ff22;border:1px solid #57e1ff;border-radius:12px;padding:10px 18px;cursor:pointer;margin:4px}
- button.big{font-size:20px;padding:14px 28px}
- a{color:#57e1ff} table{width:100%;border-collapse:collapse} td,th{padding:6px;text-align:left;border-bottom:1px solid #fff2}
- #toasts{position:fixed;top:14px;right:14px;width:min(380px,92vw);display:grid;gap:10px}
- .alert{border-color:#ff5757;background:#ff575733}
- .serious{color:#ff5757}.normal{color:#f7ff57}.false{color:#57e1ff}
-</style>
-<main>
-<div class="card"><h1>Live demo</h1><p>Picks a random patient and replays a recorded wrist-band clip.</p>
-<button class="big" onclick="play('demo')">Try demo</button>
-<button onclick="play('fall_u13')">Fall</button><button onclick="play('clap_u21')">Clapping</button><button onclick="play('quiet_u21')">Walking</button>
-<p id="st"></p></div>
-<div class="card"><h2>Live events</h2><div id="feed"></div></div></main>
-<div id="toasts"></div>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AegisBand demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <script>
-const $ = id => document.getElementById(id);
-const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const cls = {"serious fall":"serious","normal fall":"normal","false alarm":"false"};
-const seen = new Set(); let first = true;
-async function play(k){
-  const r = await fetch(k === "demo" ? "/api/demo" : "/replay/" + k, {method:"POST"});
-  $("st").textContent = r.ok ? "Clip started. An alert appears in about 10 to 20 seconds." : "A clip is already playing, wait a moment.";
-  refresh();
-}
-function toast(e){
-  const d = document.createElement("div"); d.className = "card alert";
-  d.innerHTML = '<a href="#" style="float:right" onclick="this.closest(\'.card\').remove();return false">&#10005;</a>' +
-    "<b>Possible fall (" + esc(e.severity) + ")</b><br>Patient <b>#" + esc(e.patient_id) + " " + esc(e.patient_name) + "</b><br>supervised by <b>" + esc(e.nurse) + "</b><br>" +
-    (e.severity === "medium" ? "<small>The patient will be asked if they are OK. Open the patient page and click Enable voice.</small><br>" : "<small>Serious fall: the nurse is alerted. Approve on the nurse page.</small><br>") +
-    '<a href="/patient/' + esc(e.patient_id) + '" target="_blank">Patient page</a> &middot; <a href="/nurse/' + esc(e.nurse_id) + '" target="_blank">' + esc(e.nurse) + "'s page</a>";
-  $("toasts").prepend(d);
-}
-async function refresh(){
-  const ev = await (await fetch("/api/events?live=1&limit=8")).json();
-  const cl = await (await fetch("/clips")).json();
-  ev.slice().reverse().forEach(e => { if(!seen.has(e.event_id)){ seen.add(e.event_id); if(!first) toast(e); } });
-  first = false;
-  const a = cl.find(c => c.active);
-  if(a) $("st").textContent = "Playing: " + a.label + " as patient #" + a.patient;
-  $("feed").innerHTML = ev.length ? "<table><tr><th>Time</th><th>Patient</th><th>Nurse</th><th>Type</th><th>Outcome</th></tr>" +
-    ev.map(e => "<tr><td>" + new Date(e.ts*1000).toLocaleTimeString() + "</td><td>#" + esc(e.patient_id) + " " + esc(e.patient_name) + "</td><td>" + esc(e.nurse) +
-      '</td><td class="' + (cls[e.kind] || "") + '">' + esc(e.kind) + "</td><td>" + esc(e.outcome) + "</td></tr>").join("") + "</table>" : "<small>No live events yet.</small>";
-}
-refresh(); setInterval(refresh, 1000);
+  tailwind.config = {
+    theme: { extend: {
+      colors: {
+        peach: '#ffb6a3', blush: '#f5d1c3', gold: '#f0bc68', fog: '#aab8bb',
+        mint: '#c4d7d1', sage: '#5f9595', cream: '#f7f3f0', ink: '#1f3a3a'
+      },
+      fontFamily: { sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'] }
+    } }
+  };
 </script>
+<style>
+  html, body { margin: 0; }
+  body { background: #f7f3f0; color: #1f3a3a; font-size: 18px; overflow-x: hidden; }
+
+  @keyframes rise {
+    from { opacity: 0; translate: 0 var(--rise, 40px); }
+    to   { opacity: 1; translate: 0 0; }
+  }
+  .rise { animation: rise .9s ease-out both; animation-delay: var(--d, 0ms); }
+
+  .lift { transition: transform .35s ease, box-shadow .35s ease, background-color .3s ease, opacity .3s ease; }
+  .logo { font-family: 'Instrument Serif', serif; }
+
+  /* scenario pills */
+  .pill-btn {
+    display: flex; flex-direction: column; align-items: flex-start; justify-content: center;
+    width: 100%; height: 100%; min-height: 92px; padding: 8px 16px; text-align: left; cursor: pointer;
+    background: rgba(255,255,255,.88); border: 3px solid #ffffff; border-radius: 28px; color: #1f3a3a;
+    box-shadow: 0 14px 34px -22px rgba(31,58,58,.45);
+    transition: transform .35s ease, box-shadow .35s ease, background-color .35s ease, border-color .35s ease, opacity .35s ease;
+  }
+  .pill-btn:not(:disabled):hover { transform: translateY(-4px); box-shadow: 0 22px 44px -22px rgba(31,58,58,.5); }
+  .pill-btn:disabled { cursor: not-allowed; }
+  .pill-btn.is-dim { opacity: .55; }
+  .pill-btn.is-lit  { background: #f0bc68; border-color: #1f3a3a; opacity: 1; box-shadow: 0 0 0 4px rgba(240,188,104,.55), 0 0 44px 6px rgba(240,188,104,.9); }
+  .pill-btn.is-fall { background: #ffb6a3; border-color: #1f3a3a; opacity: 1; box-shadow: 0 0 0 4px rgba(255,182,163,.6), 0 0 48px 8px rgba(255,182,163,.95); }
+  .pill-btn.is-ok   { background: #c4d7d1; border-color: #1f3a3a; opacity: 1; box-shadow: 0 0 0 4px rgba(196,215,209,.7), 0 0 48px 8px rgba(196,215,209,.95); }
+
+  #start { box-shadow: 0 0 0 10px rgba(196,215,209,.55), 0 24px 70px -6px rgba(95,149,149,.55); }
+  #start:not(:disabled):hover { transform: translateY(-4px); }
+  #start:disabled { opacity: .75; cursor: not-allowed; }
+
+  a:focus-visible, button:focus-visible { outline: 3px solid #5f9595; outline-offset: 3px; }
+
+  @media (min-width: 1280px) { body { height: 100vh; overflow: hidden; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body class="font-sans xl:flex xl:flex-col">
+
+  <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden">
+    <div class="absolute -left-24 -top-24 h-[420px] w-[420px] rounded-full bg-peach opacity-60 blur-3xl"></div>
+    <div class="absolute -bottom-32 -right-20 h-[480px] w-[480px] rounded-full bg-mint opacity-80 blur-3xl"></div>
+    <div class="absolute bottom-[8%] left-[30%] h-[300px] w-[300px] rounded-full bg-gold opacity-40 blur-3xl"></div>
+  </div>
+
+  <!-- sticky top bar -->
+  <header class="rise sticky top-3 z-40 mx-auto mt-3 w-[90vw] max-w-[1680px] shrink-0" style="--d:0ms">
+    <div class="flex flex-wrap items-center justify-between gap-3 rounded-[32px] border border-white/80 bg-white/85 px-4 py-2 shadow-[0_20px_50px_-30px_rgba(31,58,58,.35)] backdrop-blur-xl xl:grid xl:grid-cols-[1fr_auto_1fr] xl:rounded-full xl:px-6">
+      <a href="/" class="logo inline-flex min-h-14 items-center text-2xl font-extrabold tracking-tight">AegisBand</a>
+      <nav aria-label="Main" class="order-last flex w-full flex-nowrap gap-2 overflow-x-auto rounded-full bg-cream/90 p-1.5 xl:order-none xl:w-auto xl:overflow-visible">
+        <a href="/" class="inline-flex min-h-14 shrink-0 items-center rounded-full px-4 text-lg font-semibold transition hover:bg-blush xl:px-5">Home</a>
+        <a href="/demo" aria-current="page" class="inline-flex min-h-14 shrink-0 items-center rounded-full bg-ink px-4 text-lg font-semibold text-white xl:px-5">Demo</a>
+        <a href="/patient" class="inline-flex min-h-14 shrink-0 items-center rounded-full px-4 text-lg font-semibold transition hover:bg-blush xl:px-5">Patients</a>
+        <a href="/nurse" class="inline-flex min-h-14 shrink-0 items-center rounded-full px-4 text-lg font-semibold transition hover:bg-blush xl:px-5">Nurses</a>
+        <a href="/business" class="inline-flex min-h-14 shrink-0 items-center whitespace-nowrap rounded-full px-4 text-lg font-semibold transition hover:bg-blush xl:px-5">For business</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex flex-col items-center py-5 xl:min-h-0 xl:flex-1 xl:justify-center xl:py-3">
+    <section class="rise relative flex w-[90vw] max-w-[1680px] flex-col gap-4 rounded-[40px] border border-white/80 bg-white/80 p-5 shadow-[0_40px_90px_-40px_rgba(31,58,58,.3)] backdrop-blur-xl sm:p-8 xl:h-[min(85vh,calc(100vh-7.5rem))] xl:rounded-[56px]" style="--d:100ms" aria-labelledby="h">
+
+      <div class="flex shrink-0 flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 id="h" class="text-[clamp(2rem,3.4vw,3rem)] font-extrabold leading-tight tracking-tight">Pick a scenario</h1>
+          <p id="sub" class="mt-1 max-w-[62ch] text-xl leading-snug">Loading scenarios…</p>
+        </div>
+        <div id="banner" class="hidden max-w-[560px] flex-wrap items-center gap-3 rounded-[24px] bg-blush p-3 pl-5" role="alert"></div>
+      </div>
+
+      <!-- stage: centered Start button, ring of scenarios around it -->
+      <div id="stage" class="relative flex flex-col items-center gap-5 xl:block xl:min-h-0 xl:flex-1">
+        <div id="center" class="rise z-10 xl:absolute xl:left-1/2 xl:top-1/2 xl:-translate-x-1/2 xl:-translate-y-1/2" style="--d:300ms">
+          <button id="start" type="button" class="lift flex h-[200px] w-[200px] flex-col items-center justify-center gap-2 rounded-full bg-ink px-5 text-center text-2xl font-extrabold leading-tight text-white" disabled>
+            <span id="start-icon"></span><span id="start-label">Start demo</span>
+          </button>
+        </div>
+
+        <div id="state-load" class="rise w-full rounded-[28px] bg-cream p-6 text-xl font-semibold xl:absolute xl:inset-x-0 xl:bottom-2 xl:w-auto xl:mx-auto xl:max-w-[520px]">Loading scenarios…</div>
+        <div id="state-error" class="hidden w-full max-w-[520px] rounded-[28px] bg-cream p-6 xl:absolute xl:inset-x-0 xl:bottom-2 xl:mx-auto">
+          <p class="flex items-center gap-3 text-xl font-bold"><span data-i="warn"></span>Can't load scenarios</p>
+          <p class="mt-1 text-lg">Check that the backend is running, then try again.</p>
+          <button type="button" id="retry-load" class="mt-4 inline-flex min-h-14 items-center rounded-full bg-ink px-8 text-lg font-semibold text-white transition hover:bg-sage">Try again</button>
+        </div>
+
+        <ul id="ring" class="grid w-full grid-cols-2 gap-3 xl:contents" aria-label="Scenarios"></ul>
+      </div>
+      <p id="live" class="sr-only" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <!-- popup -->
+  <div id="modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" role="presentation">
+    <div id="backdrop" class="absolute inset-0 bg-ink/40 backdrop-blur-sm"></div>
+    <div id="dialog" role="dialog" aria-modal="true" aria-labelledby="m-title" class="rise relative max-h-[92vh] w-full max-w-[680px] overflow-auto rounded-[40px] border border-white bg-white p-6 shadow-[0_40px_90px_-30px_rgba(31,58,58,.5)] sm:p-10" style="--rise:24px"></div>
+  </div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); };
+  var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+  var reduced = function () { return matchMedia('(prefers-reduced-motion: reduce)').matches; };
+  var mq = matchMedia('(min-width:1280px)');
+
+  function svg(d, s) { s = s || 24; return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; }
+  var I = {
+    warn:  svg('<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>'),
+    walk:  svg('<circle cx="13" cy="4.5" r="2"/><path d="M9 21l2-6-2-3 2-5 4 3 3 1M13 15l3 2v4M7 12l2-3"/>'),
+    check: svg('<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>'),
+    play:  svg('<path d="M7 4l13 8-13 8z"/>', 40),
+    clock: svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', 40),
+    home:  svg('<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/>'),
+    user:  svg('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'),
+    nurse: svg('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6M12 6v4M10 8h4"/>'),
+    id:    svg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 11h.01M12 10h5M12 14h5M7 15h2"/>'),
+    cake:  svg('<path d="M4 20h16M5 20v-7h14v7M8 13V9M12 13V9M16 13V9M8 6h.01M12 6h.01M16 6h.01"/>')
+  };
+  document.querySelectorAll('[data-i]').forEach(function (el) { el.innerHTML = I[el.dataset.i] || ''; });
+
+  var S = { list: [], els: [], state: 'idle', chosen: null, lit: null, ran: false, poll: null, pollStart: 0, fails: 0, mode: '', lastFocus: null };
+
+  /* ---------- API ---------- */
+  function startDemo(key) {
+    var url = key ? '/api/demo?clip=' + encodeURIComponent(key) : '/api/demo';
+    return fetch(url, { method: 'POST' }).catch(function () { throw { code: 0 }; }).then(function (r) {
+      if (!r.ok) throw { code: r.status };
+      return r.json().catch(function () { throw { code: -1 }; });
+    }).then(function (d) { if (d && d.ok === false) throw { code: 400 }; return d; });
+  }
+
+  /* ---------- banner ---------- */
+  function showError(text, retry) {
+    var b = $('banner');
+    b.innerHTML = '<span class="flex items-center gap-2 text-lg font-bold">' + I.warn + esc(text) + '</span>' +
+      (retry ? '<button type="button" id="banner-retry" class="inline-flex min-h-14 items-center rounded-full bg-ink px-6 text-lg font-semibold text-white transition hover:bg-sage">Try again</button>' : '');
+    b.classList.remove('hidden'); b.classList.add('flex');
+    if (retry) $('banner-retry').addEventListener('click', function () { hideError(); retry(); });
+  }
+  function hideError() { var b = $('banner'); b.classList.add('hidden'); b.classList.remove('flex'); b.innerHTML = ''; }
+  function failStart(e, retry) {
+    if (e && e.code === 409) { showError('A demo is already running, please wait a moment.'); syncActive(); return; }
+    if (e && e.code === 0) showError("Can't reach the demo server. Check your connection.", retry);
+    else showError('The demo could not be started. Please try again.', retry);
+  }
+
+  /* ---------- paint ---------- */
+  function paint() {
+    var busy = S.state !== 'idle';
+    S.list.forEach(function (s, i) {
+      var b = S.els[i], chosen = S.chosen === s.key, lit = S.lit === i;
+      b.classList.toggle('is-lit', lit && !chosen);
+      b.classList.toggle('is-fall', chosen && !!s.is_fall);
+      b.classList.toggle('is-ok', chosen && !s.is_fall);
+      b.classList.toggle('is-dim', busy && !chosen && !lit);
+      b.disabled = busy;
+      b.setAttribute('aria-pressed', chosen ? 'true' : 'false');
+    });
+    var st = $('start');
+    st.disabled = busy || !S.list.length;
+    $('start-icon').innerHTML = busy ? I.clock : I.play;
+    $('start-label').textContent = S.state === 'choosing' && S.chosen == null ? 'Choosing...' : (busy ? 'Demo running...' : (S.ran ? 'Run another demo' : 'Start demo'));
+  }
+
+  /* ---------- ring ---------- */
+  var CFG = [[212, 100, 'full'], [190, 94, 'full'], [172, 90, 'compact'], [154, 84, 'compact'], [140, 78, 'tiny'], [128, 72, 'tiny']];
+  function place(c, W, H, N, force) {
+    var w = c[0], h = c[1], Ry = H / 2 - h / 2 - 6, Rx = Math.min(W / 2 - w / 2 - 6, Ry * 2.3), pts = [];
+    if (Rx <= 0 || Ry <= 0) return null;
+    for (var i = 0; i < N; i++) {
+      var a = (-90 + i * 360 / N) * Math.PI / 180;
+      pts.push({ x: Rx * Math.cos(a), y: Ry * Math.sin(a) });
+    }
+    if (force) return pts;
+    for (var j = 0; j < N; j++) {
+      var p = pts[j], dx = Math.max(Math.abs(p.x) - w / 2, 0), dy = Math.max(Math.abs(p.y) - h / 2, 0);
+      if (Math.sqrt(dx * dx + dy * dy) < 118) return null;                 // keep clear of the Start button
+      for (var k = j + 1; k < N; k++) {
+        if (Math.abs(p.x - pts[k].x) < w + 10 && Math.abs(p.y - pts[k].y) < h + 10) return null;   // no overlap
+      }
+    }
+    return pts;
+  }
+  function pillHTML(s, mode) {
+    var tag = s.is_fall ? 'Fall' : (mode === 'full' ? 'Everyday movement' : 'Everyday');
+    return '<span class="flex w-full items-center gap-2">' + (mode === 'tiny' ? '' : '<span class="shrink-0">' + (s.is_fall ? I.warn : I.walk) + '</span>') +
+      '<span class="line-clamp-2 text-lg font-bold leading-tight">' + esc(s.label) + '</span></span>' +
+      '<span class="mt-1.5 inline-flex items-center gap-1 rounded-full ' + (s.is_fall ? 'bg-peach' : 'bg-mint') + ' px-3 py-0.5 text-lg font-semibold leading-tight">' + tag + '</span>';
+  }
+  function layout() {
+    var N = S.list.length; if (!N) return;
+    var lis = $('ring').children, mode = 'full', pts = null, c = CFG[CFG.length - 1];
+    if (mq.matches) {
+      var W = $('stage').clientWidth, H = $('stage').clientHeight;
+      for (var i = 0; i < CFG.length && !pts; i++) { pts = place(CFG[i], W, H, N, false); if (pts) c = CFG[i]; }
+      if (!pts) pts = place(c, W, H, N, true) || [];
+      mode = c[2];
+    }
+    for (var j = 0; j < N; j++) {
+      var li = lis[j];
+      if (mq.matches && pts[j]) {
+        li.style.position = 'absolute'; li.style.left = '50%'; li.style.top = '50%';
+        li.style.width = c[0] + 'px'; li.style.height = c[1] + 'px';
+        li.style.transform = 'translate(-50%,-50%) translate(' + Math.round(pts[j].x) + 'px,' + Math.round(pts[j].y) + 'px)';
+      } else { li.removeAttribute('style'); li.style.setProperty('--d', (500 + j * 70) + 'ms'); }
+      if (mq.matches) li.style.setProperty('--d', (500 + j * 70) + 'ms');
+      if (S.mode !== mode) S.els[j].innerHTML = pillHTML(S.list[j], mode);
+    }
+    S.mode = mode;
+  }
+  function render() {
+    var ring = $('ring'); ring.innerHTML = ''; S.els = []; S.mode = '';
+    S.list.forEach(function (s, i) {
+      var li = document.createElement('li'), b = document.createElement('button');
+      li.className = 'rise'; b.type = 'button'; b.className = 'pill-btn';
+      b.setAttribute('aria-label', s.label + ', ' + (s.is_fall ? 'fall' : 'everyday movement')); b.title = s.label;
+      b.addEventListener('click', function () { runManual(s.key); });
+      li.appendChild(b); ring.appendChild(li); S.els.push(b);
+    });
+    var N = S.list.length;
+    $('sub').textContent = N + (N === 1 ? ' scenario. ' : ' scenarios. ') + 'Start the demo and AegisBand picks one at random, or tap one to run it yourself.';
+    layout(); paint();
+  }
+  if ('ResizeObserver' in window) new ResizeObserver(function () { layout(); }).observe($('stage'));
+  mq.addEventListener ? mq.addEventListener('change', layout) : mq.addListener(layout);
+
+  /* ---------- load scenarios ---------- */
+  function loadScenarios() {
+    $('state-error').classList.add('hidden'); $('state-load').classList.remove('hidden');
+    fetch('/api/scenarios').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (list) {
+      if (!Array.isArray(list) || !list.length) throw 0;
+      S.list = list; $('state-load').classList.add('hidden'); render(); syncActive();
+    }).catch(function () {
+      $('state-load').classList.add('hidden'); $('state-error').classList.remove('hidden');
+      $('sub').textContent = 'Scenarios could not be loaded.';
+    });
+  }
+  $('retry-load').addEventListener('click', loadScenarios);
+
+  /* ---------- running / polling ---------- */
+  function syncActive() {
+    fetch('/clips').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (list) {
+      var a = (list || []).filter(function (c) { return c.active; })[0];
+      if (a) { S.state = 'running'; S.chosen = a.key; paint(); startPolling(); }
+    }).catch(function () { /* no clip info: stay idle */ });
+  }
+  function startPolling() { stopPolling(); S.pollStart = Date.now(); S.fails = 0; S.poll = setInterval(tick, 2000); }
+  function stopPolling() { if (S.poll) clearInterval(S.poll); S.poll = null; }
+  function tick() {
+    fetch('/clips').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (list) {
+      S.fails = 0;
+      var active = (list || []).some(function (c) { return c.active; });
+      if (!active && Date.now() - S.pollStart > 3000) finish();
+    }).catch(function () {
+      if (++S.fails >= 3) { finish(); showError('Lost contact with the demo. You can run another one.', null); }
+    });
+  }
+  function finish() {
+    stopPolling(); S.state = 'idle'; S.chosen = null; S.lit = null; S.ran = true; paint();
+    $('live').textContent = 'The demo has finished. You can run another one.';
+  }
+
+  /* ---------- start flows ---------- */
+  async function runRandom() {
+    if (S.state !== 'idle') return;
+    hideError(); S.state = 'choosing'; S.chosen = null; paint();
+    var result = null, err = null, done = false, N = S.list.length;
+    var req = startDemo(null).then(function (r) { result = r; }, function (e) { err = e; }).then(function () { done = true; });
+    if (reduced()) { await req; }
+    else {
+      var pos = Math.floor(Math.random() * N), t0 = performance.now();
+      while (!(done && performance.now() - t0 >= 700)) { S.lit = pos; paint(); await sleep(80); pos = (pos + 1) % N; }
+      var idx = result ? S.list.findIndex(function (s) { return s.key === result.key; }) : -1;
+      if (idx >= 0) {
+        var K = 6, delays = [80, 100, 130, 170, 220, 290, 380], start = ((idx - K) % N + N) % N;
+        while (pos !== start) { S.lit = pos; paint(); await sleep(70); pos = (pos + 1) % N; }
+        for (var j = 0; j <= K; j++) { S.lit = (start + j) % N; paint(); await sleep(delays[j]); }
+      }
+    }
+    S.lit = null;
+    if (err || !result) { S.state = 'idle'; S.chosen = null; paint(); failStart(err || { code: -1 }, runRandom); return; }
+    landed(result);
+  }
+  async function runManual(key) {
+    if (S.state !== 'idle') return;
+    hideError(); S.state = 'choosing'; S.chosen = key; S.lit = null; paint();
+    try { landed(await startDemo(key)); }
+    catch (e) { S.state = 'idle'; S.chosen = null; paint(); failStart(e, function () { runManual(key); }); }
+  }
+  function landed(r) {
+    S.state = 'running'; S.chosen = r.key; S.lit = null; paint(); startPolling();
+    $('live').textContent = 'Scenario selected: ' + r.label;
+    setTimeout(function () { openModal(r); }, reduced() ? 0 : 350);
+  }
+  $('start').addEventListener('click', runRandom);
+
+  /* ---------- popup ---------- */
+  function row(icon, label, value) {
+    return '<div class="flex items-center gap-4 rounded-[24px] bg-cream p-4"><span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white">' + icon + '</span>' +
+      '<div><dt class="text-lg font-semibold">' + label + '</dt><dd class="text-xl font-bold">' + value + '</dd></div></div>';
+  }
+  function openModal(r) {
+    var p = r.patient || null, d = $('dialog');
+    var tag = r.is_fall ? '<span class="inline-flex items-center gap-2 rounded-full bg-peach px-4 py-1.5 text-lg font-bold">' + I.warn + 'Fall</span>'
+                        : '<span class="inline-flex items-center gap-2 rounded-full bg-mint px-4 py-1.5 text-lg font-bold">' + I.walk + 'Everyday movement</span>';
+    var html = '<div>' + tag + '</div><h2 id="m-title" class="mt-4 text-[clamp(1.75rem,3vw,2.5rem)] font-extrabold leading-tight tracking-tight">Scenario selected: ' + esc(r.label) + '</h2>';
+    if (p) {
+      html += '<dl class="mt-6 grid gap-3 sm:grid-cols-2">' +
+        row(I.id, 'Patient ID', esc(p.id)) + row(I.user, 'Name', esc(p.name)) + row(I.cake, 'Age', esc(p.age)) +
+        row(I.home, 'Lives alone', p.lives_alone ? 'Yes' : 'No') + '</dl>' +
+        (p.nurse ? '<p class="mt-4 flex items-center gap-3 text-xl font-bold">' + I.nurse + 'Supervised by ' + esc(p.nurse) + '</p>' : '');
+    }
+    html += '<p class="mt-6 text-xl leading-snug">The replay has started. Watch what the system decides: the event reaches the patient and nurse pages in a few seconds.</p>' +
+      '<div class="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">' +
+      (p && p.id != null ? '<a href="/patient/' + encodeURIComponent(p.id) + '" class="inline-flex min-h-14 items-center justify-center rounded-full bg-ink px-8 text-lg font-semibold text-white transition hover:bg-sage">Open patient page</a>' : '') +
+      (p && p.nurse_id != null ? '<a href="/nurse/' + encodeURIComponent(p.nurse_id) + '" class="inline-flex min-h-14 items-center justify-center rounded-full border-2 border-ink bg-white px-8 text-lg font-semibold transition hover:bg-blush">Open nurse page</a>' : '') +
+      '<button type="button" id="m-close" class="inline-flex min-h-14 items-center justify-center rounded-full border border-fog bg-white px-8 text-lg font-semibold transition hover:bg-blush">Close</button></div>';
+    d.innerHTML = html;
+    S.lastFocus = document.activeElement;
+    var m = $('modal'); m.classList.remove('hidden'); m.classList.add('flex');
+    d.classList.remove('rise'); void d.offsetWidth; d.classList.add('rise');
+    $('m-close').addEventListener('click', closeModal);
+    var first = d.querySelector('a, button'); if (first) first.focus();
+  }
+  function closeModal() {
+    var m = $('modal'); if (m.classList.contains('hidden')) return;
+    m.classList.add('hidden'); m.classList.remove('flex');
+    var t = S.lastFocus && document.contains(S.lastFocus) ? S.lastFocus : $('start'); if (t && !t.disabled) t.focus();
+  }
+  $('backdrop').addEventListener('click', closeModal);
+  document.addEventListener('keydown', function (e) {
+    var m = $('modal'); if (m.classList.contains('hidden')) return;
+    if (e.key === 'Escape') { e.preventDefault(); closeModal(); return; }
+    if (e.key === 'Tab') {
+      var f = $('dialog').querySelectorAll('a, button'); if (!f.length) return;
+      var a = f[0], z = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
+      else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+    }
+  });
+
+  paint();
+  loadScenarios();
+})();
+</script>
+</body>
+</html>

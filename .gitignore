@@ -8,3 +8,5 @@ app/data/
 .env
 contact_requests.jsonl
 contact_requests.jsonl
+logs/*
+!logs/decision_log_demo.jsonl

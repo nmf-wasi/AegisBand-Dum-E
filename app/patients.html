@@ -142,20 +142,8 @@
 
 <script>
 (function () {
-  /* ======================================================================
-     VIEW MODEL (map your JSON to this; optional fields may be left out)
-       patient : { id, name, age, nurseName?, alertActive?:boolean, seriousFalls7d?:number }
-     Your own JS can drive the page by calling:
-       PatientsUI.setPatients(list)   PatientsUI.updatePatient({ id, alertActive?, ... })
-       PatientsUI.fail()
-     ====================================================================== */
   var PAGE_SIZE = 10;
 
-  /* ===== DATA LAYER: TODO ================================================
-     Replace with your existing fetch code. No endpoint is assumed.
-     Search and paging currently run in JS over the full list. If your backend
-     does them server-side, replace filtered()/render paging below with calls
-     that pass { query, page, pageSize } and read the total from the response. */
   function loadPatients() {
     return Promise.all([AegisAPI.jget('/patients'), AegisAPI.fetchOpenAlerts()]).then(function (r) {
       var open = r[1].patients;

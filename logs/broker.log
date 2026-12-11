@@ -1,0 +1,11 @@
+1796805162: mosquitto version 2.1.2 starting
+1796805162: Config loaded from mosquitto.conf.
+1796805162: Bridge support available.
+1796805162: Persistence support available.
+1796805162: TLS support available.
+1796805162: TLS-PSK support available.
+1796805162: Websockets support available.
+1796805162: Opening ipv4 listen socket on port 1883.
+1796805162: Error: Only one usage of each socket address (protocol/network address/port) is normally permitted.
+
+1796805162: mosquitto version 2.1.2 terminating

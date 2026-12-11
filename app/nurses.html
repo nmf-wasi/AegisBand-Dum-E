@@ -126,16 +126,6 @@
 
 <script>
 (function () {
-  /* ======================================================================
-     VIEW MODEL (map your JSON to this; optional fields may be left out)
-       nurse : { id, name, patientCount?, alertCount? }
-     Your own JS can drive the page by calling:
-       NurseListUI.setNurses(list)     NurseListUI.updateNurse({ id, alertCount?, patientCount?, name? })
-       NurseListUI.setLive(true|false) NurseListUI.fail()
-     ====================================================================== */
-
-  /* ===== DATA LAYER: TODO ================================================
-     Replace with your existing fetch code. No endpoint is assumed here.    */
   function loadNurses() {
     return Promise.all([AegisAPI.jget('/api/nurses'), AegisAPI.fetchOpenAlerts()]).then(function (r) {
       var counts = r[1].counts;
@@ -159,7 +149,6 @@
       }).catch(function () { NurseListUI.setLive(false); });
     }, 2000);
   }
-  /* ===== END TODO ===================================================== */
 
   /* ===== YOUR EXISTING JS (paste here, then call NurseListUI.* from it) ===== */
 

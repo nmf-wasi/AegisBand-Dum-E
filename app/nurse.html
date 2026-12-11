@@ -171,6 +171,7 @@
   function loadNurse(id) {
     return AegisAPI.jget('/api/nurse/' + encodeURIComponent(id)).then(function (d) { return d.nurse; });
   }
+  
   function loadPatients(id) {
     return AegisAPI.jget('/api/nurse/' + encodeURIComponent(id)).then(function (d) {
       return (d.patients || []).map(AegisAPI.mapNursePatient);

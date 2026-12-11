@@ -114,14 +114,16 @@ pending, lock = {}, threading.Lock()  # lock protects the log file
 # ============================================================
 DATA = ROOT / "app" / "data" / "50Hz"  # WEDA-FALL recordings, one folder per activity
 
-# Fall types shown in the demo. Folders that do not exist on disk are skipped.
-# TEST each one once (see /replay/<key> + /decisions) and remove the ones that never trigger.
+# Fall types shown in the demo (WEDA-FALL F01-F04, all falls while walking).
+# Folders that do not exist on disk are skipped.
 FALL_TYPES = ["F01", "F02", "F03", "F04"]
 
-# Human names for the fall types. Fill these in from the dataset README (do not guess).
-# Types without a name here are shown as just "Fall F02".
+# Human names for the fall types (WEDA-FALL README, Table 1).
 FALL_NAMES = {
     "F01": "forward slip",
+    "F02": "sideways slip",
+    "F03": "backward slip",
+    "F04": "forward trip",
 }
 
 # Which volunteer's recording to use for each fall type (first one that exists wins).
@@ -131,7 +133,6 @@ PREFERRED_USERS = ["U13", "U05", "U09", "U12", "U10"]
 EVERYDAY_CLIPS = {
     "quiet_u21": ("Walking (user 21)", "D01/U21_R01_accel.csv"),
     "clap_u21": ("Clapping hands (user 21)", "D10/U21_R01_accel.csv"),
-    "clap_u25": ("Clapping hands (user 25)", "D10/U25_R01_accel.csv"),
     "d03_u21": ("Stairs up and down (user 21)", "D03/U21_R01_accel.csv"),
     "d04_u21": ("Sit down and stand up (user 21)", "D04/U21_R01_accel.csv"),
 }
@@ -1128,22 +1129,12 @@ def page_business():
     return _page("business.html")
 
 
-@app.get("/live")
-def page_live():
-    return _page("live.html")
-
-
-@app.get("/profile/{pid}")  # old page, kept in case you still use it
-def page_profile(pid: str):
-    return _page("profile.html")
-
-
-@app.get("/style.css")  # old shared files, kept in case old pages still use them
+@app.get("/style.css")  # shared styles used by the pages
 def css():
     return FileResponse(ROOT / "app" / "style.css", media_type="text/css")
 
 
-@app.get("/app.js")
+@app.get("/app.js")  # shared API helper (AegisAPI) used by the pages
 def js():
     return FileResponse(ROOT / "app" / "app.js", media_type="application/javascript")
 

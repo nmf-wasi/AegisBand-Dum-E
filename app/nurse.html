@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-<!-- shared API mapper (ms(), KIND, mapAlerts, mapEvent, etc.) -->
+<!-- Loads the shared API mapper (jget, mapAlerts, mapEvent, enrichAlerts, etc.) used below. -->
 <script src="/app.js"></script>
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <script>
@@ -61,7 +61,7 @@
     <div class="absolute bottom-[8%] left-[30%] h-[300px] w-[300px] rounded-full bg-gold opacity-40 blur-3xl"></div>
   </div>
 
-  <!-- sticky top bar -->
+  <!-- Sticky top navigation bar that stays visible while scrolling. -->
   <header class="rise sticky top-3 z-50 mx-auto mt-3 w-[90vw] max-w-[1680px]" style="--d:0ms">
     <div class="flex flex-wrap items-center justify-between gap-3 rounded-[32px] border border-white/80 bg-white/85 px-4 py-2 shadow-[0_20px_50px_-30px_rgba(31,58,58,.35)] backdrop-blur-xl xl:grid xl:grid-cols-[1fr_auto_1fr] xl:rounded-full xl:px-6">
       <a href="/" class="logo inline-flex min-h-14 items-center text-2xl font-extrabold tracking-tight">AegisBand</a>
@@ -76,7 +76,7 @@
 
   <main class="mx-auto grid w-[90vw] max-w-[1680px] gap-6 pb-16 pt-8 xl:grid-cols-12">
 
-    <!-- 1. HEADER CARD -->
+    <!-- Summary card showing the nurse name, patient count, and active alert count. -->
     <section class="rise rounded-[40px] border border-white/80 bg-white/85 p-6 shadow-[0_40px_90px_-40px_rgba(31,58,58,.3)] backdrop-blur-xl sm:p-8 xl:col-span-12 xl:rounded-[48px] xl:p-10" style="--d:100ms" aria-label="Nurse summary">
       <div class="flex flex-wrap items-center justify-between gap-6">
         <div>
@@ -97,7 +97,7 @@
       </div>
     </section>
 
-    <!-- 2. LIVE ALERTS -->
+    <!-- Live alerts list with loading, error, empty, and populated states. -->
     <section id="alerts-card" class="rise rounded-[40px] border border-white/90 bg-white/85 p-5 backdrop-blur-md sm:p-8 xl:col-span-8 xl:rounded-[48px]" style="--d:200ms" aria-labelledby="alerts-h">
       <h2 id="alerts-h" class="text-3xl font-extrabold tracking-tight">Live alerts</h2>
       <div id="alerts-loading" class="mt-6 rounded-[24px] bg-cream p-6 text-lg font-semibold">Loading alerts…</div>
@@ -115,7 +115,7 @@
       <p id="live-announce" class="sr-only" role="status" aria-live="polite"></p>
     </section>
 
-    <!-- 3. MY PATIENTS -->
+    <!-- Sidebar list of the nurse's assigned patients, sorted with alerting patients first. -->
     <section class="rise rounded-[40px] border border-white/90 bg-white/85 p-5 backdrop-blur-md sm:p-8 xl:col-span-4 xl:rounded-[48px]" style="--d:300ms" aria-labelledby="patients-h">
       <h2 id="patients-h" class="text-3xl font-extrabold tracking-tight">My patients</h2>
       <div id="patients-loading" class="mt-6 rounded-[24px] bg-cream p-6 text-lg font-semibold">Loading patients…</div>
@@ -127,7 +127,7 @@
       <ul id="patients-list" class="mt-6 hidden max-h-[640px] grid-cols-1 gap-3 overflow-auto pr-1 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2"></ul>
     </section>
 
-    <!-- 4. RECENT EVENTS -->
+    <!-- Chronological feed of recent events for patients on this nurse's list. -->
     <section class="reveal rounded-[40px] border border-white/90 bg-white/85 p-5 backdrop-blur-md sm:p-8 xl:col-span-12 xl:rounded-[48px]" aria-labelledby="events-h">
       <h2 id="events-h" class="text-3xl font-extrabold tracking-tight">Recent events</h2>
       <div id="events-loading" class="mt-6 rounded-[24px] bg-cream p-6 text-lg font-semibold">Loading events…</div>
@@ -152,41 +152,46 @@
 (function () {
   document.documentElement.classList.add('js');
 
-  /* ======================================================================
-     VIEW MODEL
-       nurse    : { name }
-       patient  : { id, name }
-       alert    : { id, patientId, patientName, severity:{label, level},
-                    time, decision, reason, approval:'pending'|'approved'|'none',
-                    active:boolean }
-       event    : { time, patientId, patientName, type, action }
-     ====================================================================== */
+  /*
+    Expected data shapes coming from the API layer:
+      nurse   : { name }
+      patient : { id, name }
+      alert   : { id, patientId, patientName, severity:{label, level},
+                  time, decision, reason, approval:'pending'|'approved'|'none',
+                  active:boolean }
+      event   : { time, patientId, patientName, type, action }
+  */
 
+  // Reads the nurse id from the URL path (e.g. /nurse/42 → "42").
   var NURSE_ID = decodeURIComponent(location.pathname.replace(/\/+$/, '').split('/').pop() || '');
-  
 
-  /* ===== DATA LAYER (wired to cloud.py) ================================= */
-  // Single source: GET /api/nurse/{nid}
-  // → { nurse:{id,name}, patients:[...], open:[...], recent:[...] }
+  // Loads the nurse record from GET /api/nurse/{nid}.
   function loadNurse(id) {
     return AegisAPI.jget('/api/nurse/' + encodeURIComponent(id)).then(function (d) { return d.nurse; });
   }
-  
+
+  // Loads and maps this nurse's assigned patients.
   function loadPatients(id) {
     return AegisAPI.jget('/api/nurse/' + encodeURIComponent(id)).then(function (d) {
       return (d.patients || []).map(AegisAPI.mapNursePatient);
     });
   }
+
+  // Loads open and recent alerts, then enriches them with patient metadata.
   function loadAlerts(id) {
     return AegisAPI.jget('/api/nurse/' + encodeURIComponent(id)).then(function (d) {
       return AegisAPI.enrichAlerts(AegisAPI.mapAlerts(d.open, d.recent, d.patients || []));
     });
   }
+
+  // Loads and maps the recent event feed.
   function loadEvents(id) {
     return AegisAPI.jget('/api/nurse/' + encodeURIComponent(id)).then(function (d) {
       return (d.recent || []).map(AegisAPI.mapEvent);
     });
   }
+
+  // Sends an approval for the given alert id to POST /approve/{alertId}.
   function approveAlert(alertId) {
     return fetch('/approve/' + encodeURIComponent(alertId), { method: 'POST' }).then(function (r) {
       if (!r.ok) throw new Error('approve failed: ' + r.status);
@@ -195,12 +200,13 @@
 
   var _liveTimer = null;
   var _lastSig = '';
+  // Polls the nurse endpoint every 2s and re-renders alerts only when they change.
   function startLive() {
     if (_liveTimer) clearInterval(_liveTimer);
     _liveTimer = setInterval(function () {
       AegisAPI.jget('/api/nurse/' + encodeURIComponent(NURSE_ID)).then(function (d) {
         return AegisAPI.enrichAlerts(AegisAPI.mapAlerts(d.open, d.recent, d.patients || [])).then(function (alerts) {
-          // Re-apply locally-approved ids so a poll can't resurrect "pending".
+          // Re-applies locally-approved ids so a poll can't resurrect "pending".
           alerts = alerts.map(function (a) {
             return S.approved.has(String(a.id)) ? Object.assign({}, a, { approval: 'approved' }) : a;
           });
@@ -211,11 +217,12 @@
       }).catch(function () { NurseUI.setLive(false); });
     }, 2000);
   }
-  /* ===== END DATA LAYER ================================================ */
 
-  /* ---------- helpers ---------- */
+  // Shortcut to get an element by id.
   var $ = function (id) { return document.getElementById(id); };
+  // HTML-escapes a value for safe interpolation into markup.
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); };
+  // Wraps an SVG path string in a styled 24x24 icon element.
   function svg(d) { return '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; }
   var I = {
     warn:  svg('<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>'),
@@ -228,6 +235,7 @@
   };
   document.querySelectorAll('[data-i]').forEach(function (el) { el.innerHTML = I[el.dataset.i] || ''; });
 
+  // Renders a pill-shaped badge with the given background class, icon, and label.
   function badge(bg, icon, label) {
     return '<span class="inline-flex items-center gap-2 rounded-full ' + bg + ' px-4 py-1.5 text-lg font-semibold">' + icon + esc(label) + '</span>';
   }
@@ -237,22 +245,27 @@
     low:     { bg: 'bg-mint',  bar: '#c4d7d1', icon: I.info },
     unknown: { bg: 'bg-fog',   bar: '#aab8bb', icon: I.info }
   };
+  // Formats an ISO timestamp as a local HH:MM string, falling back to the raw value.
   function fmtTime(t) {
     var d = new Date(t);
     if (isNaN(d)) return esc(t);
     return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   }
+  // Converts a timestamp to epoch milliseconds, defaulting to 0 on invalid input.
   function ts(t) { var d = new Date(t); return isNaN(d) ? 0 : d.getTime(); }
+  // Builds the "Patient {id} – {name}" label used in alerts and events.
   function pLabel(id, name) { return 'Patient ' + esc(id) + (name ? ' – ' + esc(name) : ''); }
+  // Returns the href for a patient's detail page.
   function pLink(id) { return '/patient/' + encodeURIComponent(id); }
 
-  /* ---------- state ---------- */
+  // Central mutable state for the page, plus cached DOM references and approval tracking.
   var S = {
     nurse: null, patients: null, alerts: null, events: null,
     ui: {}, seen: null, fresh: {}, els: {},
-    approved: new Set()   // event_ids we approved locally — poll must not overwrite
+    approved: new Set()   // ids approved locally, so polling won't revert them to "pending"
   };
 
+  // Switches a section between its loading, error, empty, and list views.
   function showSec(name, mode) {
     ['loading', 'error', 'empty', 'list'].forEach(function (m) {
       var el = $(name + '-' + m);
@@ -262,12 +275,13 @@
     if (list && mode === 'list' && name === 'patients') list.classList.add('grid');
   }
 
-  /* ---------- render: header ---------- */
+  // Returns a set of patient ids that currently have an active alert.
   function activeIds() {
     var set = {};
     (S.alerts || []).forEach(function (a) { if (a.active !== false) set[a.patientId] = true; });
     return set;
   }
+  // Updates the top summary card with the nurse name, patient count, and active alert count.
   function renderHeader() {
     $('nurse-name').textContent = (S.nurse && S.nurse.name) ? S.nurse.name : 'Nurse dashboard';
     $('stat-patients').textContent = S.patients ? S.patients.length : '–';
@@ -276,7 +290,7 @@
     $('alert-badge').innerHTML = n == null ? '' : (n > 0 ? badge('bg-peach', I.warn, 'Needs attention') : badge('bg-mint', I.check, 'All clear'));
   }
 
-  /* ---------- render: alerts ---------- */
+  // Builds the inner HTML for a single alert card, including any approve button or status badge.
   function alertHTML(a) {
     var u = S.ui[a.id] || {}, sv = a.severity || {}, st = SEV[sv.level] || SEV.unknown, action = '';
     if (a.approval === 'pending') {
@@ -293,6 +307,7 @@
         '<p class="mt-1 text-lg leading-snug">Reason: ' + esc(a.reason) + '</p></div>' +
         '<div>' + action + '</div></div>';
   }
+  // Renders the alert list, sorting pending approvals first and reusing DOM nodes per alert id.
   function renderAlerts() {
     if (!S.alerts) return;
     var list = $('alerts-list'), items = S.alerts.slice().sort(function (a, b) {
@@ -318,7 +333,7 @@
     Object.keys(S.els).forEach(function (id) { if (!keep[id]) { S.els[id].remove(); delete S.els[id]; } });
   }
 
-  /* ---------- render: patients ---------- */
+  // Renders the patient list, ordering patients with active alerts first.
   function renderPatients() {
     if (!S.patients) return;
     if (!S.patients.length) { showSec('patients', 'empty'); return; }
@@ -334,7 +349,7 @@
     showSec('patients', 'list');
   }
 
-  /* ---------- render: events ---------- */
+  // Renders the recent events feed, newest first.
   function renderEvents() {
     if (!S.events) return;
     if (!S.events.length) { showSec('events', 'empty'); return; }
@@ -349,7 +364,7 @@
     showSec('events', 'list');
   }
 
-  /* ---------- public API ---------- */
+  // Public controller object the rest of the script (and polling) uses to update the view.
   var NurseUI = window.NurseUI = {
     setNurse: function (n) { S.nurse = n; renderHeader(); },
     setPatients: function (l) { S.patients = l || []; renderPatients(); renderHeader(); },
@@ -379,9 +394,10 @@
     },
     fail: function (name) { showSec(name, 'error'); }
   };
+  // Announces a new alert to screen readers via the aria-live region.
   function announce(a) { $('live-announce').textContent = 'New alert for ' + 'Patient ' + a.patientId; }
 
-  /* ---------- approve ---------- */
+  // Handles clicks on "Approve escalation" buttons, posting and tracking the approval.
   $('alerts-list').addEventListener('click', function (e) {
     var b = e.target.closest('[data-approve]');
     if (!b || b.disabled) return;
@@ -390,7 +406,7 @@
     if (!a) return;
     S.ui[a.id] = { busy: true }; renderAlerts();
     Promise.resolve().then(function () { return approveAlert(a.id); }).then(function () {
-      S.approved.add(String(a.id));     // never let poll overwrite this
+      S.approved.add(String(a.id));     // marks this id so polling won't revert it to "pending"
       a.approval = 'approved';
       delete S.ui[a.id];
       renderAlerts();
@@ -399,7 +415,7 @@
     });
   });
 
-  /* ---------- load ---------- */
+  // Loads all four data sources, showing loading state then rendering or erroring per section.
   function loadAll() {
     ['alerts', 'patients', 'events'].forEach(function (k) { showSec(k, 'loading'); });
     loadNurse(NURSE_ID).then(NurseUI.setNurse, function () { renderHeader(); });
@@ -409,7 +425,7 @@
   }
   document.querySelectorAll('[data-retry]').forEach(function (b) { b.addEventListener('click', loadAll); });
 
-  /* ---------- scroll reveal ---------- */
+  // Reveals elements with class "reveal" as they scroll into view, if supported.
   var rv = document.querySelectorAll('.reveal');
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } }); }, { threshold: 0.1 });

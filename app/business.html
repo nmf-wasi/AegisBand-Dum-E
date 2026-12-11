@@ -1,461 +1,779 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AegisBand for business</title>
-<script src="/app.js"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-<script src="https://cdn.tailwindcss.com/3.4.17"></script>
-<script>
-  tailwind.config = {
-    theme: { extend: {
-      colors: {
-        peach: '#ffb6a3', blush: '#f5d1c3', gold: '#f0bc68', fog: '#aab8bb',
-        mint: '#c4d7d1', sage: '#5f9595', cream: '#f7f3f0', ink: '#1f3a3a'
-      },
-      fontFamily: { sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'] }
-    } }
-  };
-</script>
-<style>
-  html, body { margin: 0; }
-  html { scroll-behavior: smooth; }
-  body { background: #f7f3f0; color: #1f3a3a; font-size: 18px; overflow-x: hidden; }
-  [id] { scroll-margin-top: 170px; }
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AegisBand for business</title>
+    <script src="/app.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+          rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        peach: '#ffb6a3', blush: '#f5d1c3', gold: '#f0bc68', fog: '#aab8bb',
+                        mint: '#c4d7d1', sage: '#5f9595', cream: '#f7f3f0', ink: '#1f3a3a'
+                    },
+                    fontFamily: {sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif']}
+                }
+            }
+        };
+    </script>
+    <style>
+        html, body {
+            margin: 0;
+        }
 
-  @keyframes rise {
-    from { opacity: 0; translate: 0 var(--rise, 40px); }
-    to   { opacity: 1; translate: 0 0; }
-  }
-  .rise { animation: rise .9s ease-out both; animation-delay: var(--d, 0ms); }
-  /* Below-the-fold elements rise when scrolled into view (JS adds .in) */
-  .js .reveal:not(.in) { opacity: 0; }
-  .reveal.in { animation: rise .9s ease-out both; animation-delay: var(--d, 0ms); }
+        html {
+            scroll-behavior: smooth;
+        }
 
-  .lift { transition: transform .35s ease, box-shadow .35s ease; }
-  .lift:hover { transform: translateY(-6px); box-shadow: 0 24px 50px -24px rgba(31,58,58,.35); }
+        body {
+            background: #f7f3f0;
+            color: #1f3a3a;
+            font-size: 18px;
+            overflow-x: hidden;
+        }
 
-  .logo { font-family: 'Instrument Serif', serif; }
-  .stripe { background: repeating-linear-gradient(45deg, #f0bc68 0 8px, #f5d1c3 8px 14px); }
-  .field { min-height: 56px; font-size: 18px; }
+        [id] {
+            scroll-margin-top: 170px;
+        }
 
-  a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid #5f9595; outline-offset: 3px; }
+        @keyframes rise {
+            from {
+                opacity: 0;
+                translate: 0 var(--rise, 40px);
+            }
+            to {
+                opacity: 1;
+                translate: 0 0;
+            }
+        }
 
-  @media (prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto; }
-    .js .reveal:not(.in) { opacity: 1; }
-    *, *::before, *::after { animation: none !important; transition: none !important; }
-  }
-</style>
+        .rise {
+            animation: rise .9s ease-out both;
+            animation-delay: var(--d, 0ms);
+        }
+
+        /* Below-the-fold elements rise when scrolled into view (JS adds .in) */
+        .js .reveal:not(.in) {
+            opacity: 0;
+        }
+
+        .reveal.in {
+            animation: rise .9s ease-out both;
+            animation-delay: var(--d, 0ms);
+        }
+
+        .lift {
+            transition: transform .35s ease, box-shadow .35s ease;
+        }
+
+        .lift:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 24px 50px -24px rgba(31, 58, 58, .35);
+        }
+
+        .logo {
+            font-family: 'Instrument Serif', serif;
+        }
+
+        .stripe {
+            background: repeating-linear-gradient(45deg, #f0bc68 0 8px, #f5d1c3 8px 14px);
+        }
+
+        .field {
+            min-height: 56px;
+            font-size: 18px;
+        }
+
+        a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible {
+            outline: 3px solid #5f9595;
+            outline-offset: 3px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html {
+                scroll-behavior: auto;
+            }
+
+            .js .reveal:not(.in) {
+                opacity: 1;
+            }
+
+            *, *::before, *::after {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
+    </style>
 </head>
 <body class="font-sans">
 
-  <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden">
+<div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden">
     <div class="absolute -left-24 -top-24 h-[420px] w-[420px] rounded-full bg-peach opacity-60 blur-3xl"></div>
     <div class="absolute -bottom-32 -right-20 h-[480px] w-[480px] rounded-full bg-mint opacity-80 blur-3xl"></div>
     <div class="absolute bottom-[8%] left-[30%] h-[300px] w-[300px] rounded-full bg-gold opacity-40 blur-3xl"></div>
-  </div>
+</div>
 
-  <!-- sticky top bar -->
-  <header class="rise sticky top-3 z-50 mx-auto mt-3 w-[90vw] max-w-[1680px]" style="--d:0ms">
+<!-- sticky top bar -->
+<header class="rise sticky top-3 z-50 mx-auto mt-3 w-[90vw] max-w-[1680px]" style="--d:0ms">
     <div class="flex flex-wrap items-center justify-between gap-3 rounded-[32px] border border-white/80 bg-white/85 px-4 py-2 shadow-[0_20px_50px_-30px_rgba(31,58,58,.35)] backdrop-blur-xl xl:grid xl:grid-cols-[1fr_auto_1fr] xl:rounded-full xl:px-6">
-      <a href="/" class="logo inline-flex min-h-14 items-center text-2xl font-extrabold tracking-tight">AegisBand</a>
-      <nav aria-label="Main" class="order-last flex w-full flex-wrap justify-center gap-2 rounded-full bg-cream/90 p-1.5 xl:order-none xl:w-auto xl:flex-nowrap xl:gap-4">
-        <a href="/" class="inline-flex min-h-14 items-center rounded-full px-4 text-lg font-semibold transition hover:bg-blush sm:px-7">Home</a>
-        <a href="/demo" class="inline-flex min-h-14 items-center rounded-full px-4 text-lg font-semibold transition hover:bg-blush sm:px-7">Demo</a>
-        <a href="/business" aria-current="page" class="inline-flex min-h-14 items-center rounded-full bg-ink px-4 text-lg font-semibold text-white sm:px-7">For business</a>
-      </nav>
-      <a href="#contact" class="inline-flex min-h-14 items-center rounded-full border border-white bg-white px-8 text-lg font-semibold transition hover:bg-blush xl:justify-self-end">Get in touch</a>
+        <a href="/app/static" class="logo inline-flex min-h-14 items-center text-2xl font-extrabold tracking-tight">AegisBand</a>
+        <nav aria-label="Main"
+             class="order-last flex w-full flex-wrap justify-center gap-2 rounded-full bg-cream/90 p-1.5 xl:order-none xl:w-auto xl:flex-nowrap xl:gap-4">
+            <a href="/app/static"
+               class="inline-flex min-h-14 items-center rounded-full px-4 text-lg font-semibold transition hover:bg-blush sm:px-7">Home</a>
+            <a href="/demo"
+               class="inline-flex min-h-14 items-center rounded-full px-4 text-lg font-semibold transition hover:bg-blush sm:px-7">Demo</a>
+            <a href="/business" aria-current="page"
+               class="inline-flex min-h-14 items-center rounded-full bg-ink px-4 text-lg font-semibold text-white sm:px-7">For
+                business</a>
+        </nav>
+        <a href="#contact"
+           class="inline-flex min-h-14 items-center rounded-full border border-white bg-white px-8 text-lg font-semibold transition hover:bg-blush xl:justify-self-end">Get
+            in touch</a>
     </div>
-  </header>
+</header>
 
-  <main class="mx-auto flex w-[90vw] max-w-[1680px] flex-col gap-20 pb-16 pt-8">
+<main class="mx-auto flex w-[90vw] max-w-[1680px] flex-col gap-20 pb-16 pt-8">
 
     <!-- 1. HERO -->
-    <section class="rise rounded-[40px] border border-white/80 bg-white/80 p-6 shadow-[0_40px_90px_-40px_rgba(31,58,58,.3)] backdrop-blur-xl sm:p-10 xl:rounded-[56px] xl:p-16" style="--d:100ms">
-      <div class="grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:items-center">
-        <div>
-          <span class="inline-flex items-center rounded-full bg-mint px-5 py-2 text-lg font-semibold">For care homes and hospitals</span>
-          <h1 class="mt-6 text-[clamp(2.25rem,5vw,4.75rem)] font-extrabold leading-[1.02] tracking-tight">Fewer missed falls. Faster, documented responses.</h1>
-          <p class="mt-6 max-w-[40ch] text-xl leading-snug">AegisBand turns a fall into a clear, logged decision your team can act on.</p>
-          <div class="mt-8 flex flex-wrap gap-4">
-            <a href="#contact" class="inline-flex min-h-14 items-center rounded-full bg-ink px-8 text-lg font-semibold text-white transition hover:bg-sage">Get in touch</a>
-            <a href="/demo" class="inline-flex min-h-14 items-center rounded-full border border-fog bg-white px-8 text-lg font-semibold transition hover:bg-blush">Try demo</a>
-          </div>
+    <section
+            class="rise rounded-[40px] border border-white/80 bg-white/80 p-6 shadow-[0_40px_90px_-40px_rgba(31,58,58,.3)] backdrop-blur-xl sm:p-10 xl:rounded-[56px] xl:p-16"
+            style="--d:100ms">
+        <div class="grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:items-center">
+            <div>
+                <span class="inline-flex items-center rounded-full bg-mint px-5 py-2 text-lg font-semibold">For care homes and hospitals</span>
+                <h1 class="mt-6 text-[clamp(2.25rem,5vw,4.75rem)] font-extrabold leading-[1.02] tracking-tight">Fewer
+                    missed falls. Faster, documented responses.</h1>
+                <p class="mt-6 max-w-[40ch] text-xl leading-snug">AegisBand turns a fall into a clear, logged decision
+                    your team can act on.</p>
+                <div class="mt-8 flex flex-wrap gap-4">
+                    <a href="#contact"
+                       class="inline-flex min-h-14 items-center rounded-full bg-ink px-8 text-lg font-semibold text-white transition hover:bg-sage">Get
+                        in touch</a>
+                    <a href="/demo"
+                       class="inline-flex min-h-14 items-center rounded-full border border-fog bg-white px-8 text-lg font-semibold transition hover:bg-blush">Try
+                        demo</a>
+                </div>
+            </div>
+            <div class="grid gap-4" aria-label="Last 30 days at a glance">
+                <div class="lift rounded-[28px] border border-white bg-white p-6 shadow-[0_20px_50px_-30px_rgba(31,58,58,.35)]"
+                     style="border-left:8px solid #ffb6a3">
+                    <div id="hero-serious" class="text-5xl font-extrabold leading-none tracking-tight">–</div>
+                    <div class="mt-2 text-lg font-semibold">Serious falls</div>
+                    <div class="text-lg">last 30 days</div>
+                </div>
+                <div class="lift rounded-[28px] border border-white bg-white p-6 shadow-[0_20px_50px_-30px_rgba(31,58,58,.35)]"
+                     style="border-left:8px solid #f0bc68">
+                    <div id="hero-false" class="text-5xl font-extrabold leading-none tracking-tight">–</div>
+                    <div class="mt-2 text-lg font-semibold">False alarms filtered</div>
+                    <div class="text-lg">last 30 days</div>
+                </div>
+                <div class="lift rounded-[28px] border border-white bg-white p-6 shadow-[0_20px_50px_-30px_rgba(31,58,58,.35)]"
+                     style="border-left:8px solid #5f9595">
+                    <div id="hero-esc" class="text-5xl font-extrabold leading-none tracking-tight">–</div>
+                    <div class="mt-2 text-lg font-semibold">Nurse escalations</div>
+                    <div class="text-lg">last 30 days</div>
+                </div>
+            </div>
         </div>
-        <div class="grid gap-4" aria-label="Last 30 days at a glance">
-          <div class="lift rounded-[28px] border border-white bg-white p-6 shadow-[0_20px_50px_-30px_rgba(31,58,58,.35)]" style="border-left:8px solid #ffb6a3">
-            <div id="hero-serious" class="text-5xl font-extrabold leading-none tracking-tight">–</div>
-            <div class="mt-2 text-lg font-semibold">Serious falls</div>
-            <div class="text-lg">last 30 days</div>
-          </div>
-          <div class="lift rounded-[28px] border border-white bg-white p-6 shadow-[0_20px_50px_-30px_rgba(31,58,58,.35)]" style="border-left:8px solid #f0bc68">
-            <div id="hero-false" class="text-5xl font-extrabold leading-none tracking-tight">–</div>
-            <div class="mt-2 text-lg font-semibold">False alarms filtered</div>
-            <div class="text-lg">last 30 days</div>
-          </div>
-          <div class="lift rounded-[28px] border border-white bg-white p-6 shadow-[0_20px_50px_-30px_rgba(31,58,58,.35)]" style="border-left:8px solid #5f9595">
-            <div id="hero-esc" class="text-5xl font-extrabold leading-none tracking-tight">–</div>
-            <div class="mt-2 text-lg font-semibold">Nurse escalations</div>
-            <div class="text-lg">last 30 days</div>
-          </div>
-        </div>
-      </div>
     </section>
 
     <!-- 2. WORKFLOW -->
     <section id="how">
-      <h2 class="reveal text-[clamp(2rem,3.4vw,3.25rem)] font-extrabold leading-tight tracking-tight">How a fall is handled</h2>
-      <p class="reveal mt-3 text-xl" style="--d:100ms">Five steps, each with one clear owner.</p>
-      <ol class="mt-10 grid gap-12 lg:grid-cols-5 lg:gap-8">
-        <li class="reveal lift relative flex flex-col gap-4 rounded-[32px] border border-white/90 bg-white/85 p-6 backdrop-blur-md" style="--d:0ms">
-          <div class="flex items-center gap-3"><span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-mint"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="6" width="10" height="12" rx="3"/><path d="M9 6l1-3h4l1 3M9 18l1 3h4l1-3"/></svg></span><span class="text-lg font-bold">Step 1</span></div>
-          <h3 class="text-xl font-bold leading-snug">Band detects a possible fall</h3>
-          <span class="mt-auto w-fit rounded-full bg-mint px-4 py-1.5 text-lg font-semibold">Acts: System</span>
-          <svg class="absolute -bottom-[30px] left-1/2 -translate-x-1/2 rotate-90 text-sage lg:-right-[30px] lg:bottom-auto lg:left-auto lg:top-1/2 lg:-translate-y-1/2 lg:translate-x-0 lg:rotate-0" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </li>
-        <li class="reveal lift relative flex flex-col gap-4 rounded-[32px] border border-white/90 bg-white/85 p-6 backdrop-blur-md" style="--d:100ms">
-          <div class="flex items-center gap-3"><span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-blush"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9 12h.01M12 12h.01M15 12h.01"/></svg></span><span class="text-lg font-bold">Step 2</span></div>
-          <h3 class="text-xl font-bold leading-snug">Patient is asked if they're okay</h3>
-          <span class="mt-auto w-fit rounded-full bg-blush px-4 py-1.5 text-lg font-semibold">Acts: Patient</span>
-          <svg class="absolute -bottom-[30px] left-1/2 -translate-x-1/2 rotate-90 text-sage lg:-right-[30px] lg:bottom-auto lg:left-auto lg:top-1/2 lg:-translate-y-1/2 lg:translate-x-0 lg:rotate-0" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </li>
-        <li class="reveal lift relative flex flex-col gap-4 rounded-[32px] border border-white/90 bg-white/85 p-6 backdrop-blur-md" style="--d:200ms">
-          <div class="flex items-center gap-3"><span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gold"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></svg></span><span class="text-lg font-bold">Step 3</span></div>
-          <h3 class="text-xl font-bold leading-snug">Agent decides what to do</h3>
-          <span class="mt-auto w-fit rounded-full bg-gold px-4 py-1.5 text-lg font-semibold">Acts: Agent</span>
-          <svg class="absolute -bottom-[30px] left-1/2 -translate-x-1/2 rotate-90 text-sage lg:-right-[30px] lg:bottom-auto lg:left-auto lg:top-1/2 lg:-translate-y-1/2 lg:translate-x-0 lg:rotate-0" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </li>
-        <li class="reveal lift relative flex flex-col gap-4 rounded-[32px] border border-white/90 bg-white/85 p-6 backdrop-blur-md" style="--d:300ms">
-          <div class="flex items-center gap-3"><span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-peach"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6M12 6v4M10 8h4"/></svg></span><span class="text-lg font-bold">Step 4</span></div>
-          <h3 class="text-xl font-bold leading-snug">Nurse approves escalation when needed</h3>
-          <span class="mt-auto w-fit rounded-full bg-peach px-4 py-1.5 text-lg font-semibold">Acts: Nurse</span>
-          <svg class="absolute -bottom-[30px] left-1/2 -translate-x-1/2 rotate-90 text-sage lg:-right-[30px] lg:bottom-auto lg:left-auto lg:top-1/2 lg:-translate-y-1/2 lg:translate-x-0 lg:rotate-0" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </li>
-        <li class="reveal lift relative flex flex-col gap-4 rounded-[32px] border border-white/90 bg-white/85 p-6 backdrop-blur-md" style="--d:400ms">
-          <div class="flex items-center gap-3"><span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-mint"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h6"/></svg></span><span class="text-lg font-bold">Step 5</span></div>
-          <h3 class="text-xl font-bold leading-snug">Decision is logged with a reason</h3>
-          <span class="mt-auto w-fit rounded-full bg-mint px-4 py-1.5 text-lg font-semibold">Acts: System</span>
-        </li>
-      </ol>
+        <h2 class="reveal text-[clamp(2rem,3.4vw,3.25rem)] font-extrabold leading-tight tracking-tight">How a fall is
+            handled</h2>
+        <p class="reveal mt-3 text-xl" style="--d:100ms">Five steps, each with one clear owner.</p>
+        <ol class="mt-10 grid gap-12 lg:grid-cols-5 lg:gap-8">
+            <li class="reveal lift relative flex flex-col gap-4 rounded-[32px] border border-white/90 bg-white/85 p-6 backdrop-blur-md"
+                style="--d:0ms">
+                <div class="flex items-center gap-3"><span
+                        class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-mint"><svg width="28"
+                                                                                                              height="28"
+                                                                                                              viewBox="0 0 24 24"
+                                                                                                              fill="none"
+                                                                                                              stroke="currentColor"
+                                                                                                              stroke-width="2"
+                                                                                                              stroke-linecap="round"
+                                                                                                              stroke-linejoin="round"><rect
+                        x="7" y="6" width="10" height="12" rx="3"/><path
+                        d="M9 6l1-3h4l1 3M9 18l1 3h4l1-3"/></svg></span><span class="text-lg font-bold">Step 1</span>
+                </div>
+                <h3 class="text-xl font-bold leading-snug">Band detects a possible fall</h3>
+                <span class="mt-auto w-fit rounded-full bg-mint px-4 py-1.5 text-lg font-semibold">Acts: System</span>
+                <svg class="absolute -bottom-[30px] left-1/2 -translate-x-1/2 rotate-90 text-sage lg:-right-[30px] lg:bottom-auto lg:left-auto lg:top-1/2 lg:-translate-y-1/2 lg:translate-x-0 lg:rotate-0"
+                     width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14M13 6l6 6-6 6"/>
+                </svg>
+            </li>
+            <li class="reveal lift relative flex flex-col gap-4 rounded-[32px] border border-white/90 bg-white/85 p-6 backdrop-blur-md"
+                style="--d:100ms">
+                <div class="flex items-center gap-3"><span
+                        class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-blush"><svg
+                        width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round"><path
+                        d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path
+                        d="M9 12h.01M12 12h.01M15 12h.01"/></svg></span><span class="text-lg font-bold">Step 2</span>
+                </div>
+                <h3 class="text-xl font-bold leading-snug">Patient is asked if they're okay</h3>
+                <span class="mt-auto w-fit rounded-full bg-blush px-4 py-1.5 text-lg font-semibold">Acts: Patient</span>
+                <svg class="absolute -bottom-[30px] left-1/2 -translate-x-1/2 rotate-90 text-sage lg:-right-[30px] lg:bottom-auto lg:left-auto lg:top-1/2 lg:-translate-y-1/2 lg:translate-x-0 lg:rotate-0"
+                     width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14M13 6l6 6-6 6"/>
+                </svg>
+            </li>
+            <li class="reveal lift relative flex flex-col gap-4 rounded-[32px] border border-white/90 bg-white/85 p-6 backdrop-blur-md"
+                style="--d:200ms">
+                <div class="flex items-center gap-3"><span
+                        class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gold"><svg width="28"
+                                                                                                              height="28"
+                                                                                                              viewBox="0 0 24 24"
+                                                                                                              fill="none"
+                                                                                                              stroke="currentColor"
+                                                                                                              stroke-width="2"
+                                                                                                              stroke-linecap="round"
+                                                                                                              stroke-linejoin="round"><path
+                        d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></svg></span><span
+                        class="text-lg font-bold">Step 3</span></div>
+                <h3 class="text-xl font-bold leading-snug">Agent decides what to do</h3>
+                <span class="mt-auto w-fit rounded-full bg-gold px-4 py-1.5 text-lg font-semibold">Acts: Agent</span>
+                <svg class="absolute -bottom-[30px] left-1/2 -translate-x-1/2 rotate-90 text-sage lg:-right-[30px] lg:bottom-auto lg:left-auto lg:top-1/2 lg:-translate-y-1/2 lg:translate-x-0 lg:rotate-0"
+                     width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14M13 6l6 6-6 6"/>
+                </svg>
+            </li>
+            <li class="reveal lift relative flex flex-col gap-4 rounded-[32px] border border-white/90 bg-white/85 p-6 backdrop-blur-md"
+                style="--d:300ms">
+                <div class="flex items-center gap-3"><span
+                        class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-peach"><svg
+                        width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path
+                        d="M4 21c0-4 4-6 8-6s8 2 8 6M12 6v4M10 8h4"/></svg></span><span
+                        class="text-lg font-bold">Step 4</span></div>
+                <h3 class="text-xl font-bold leading-snug">Nurse approves escalation when needed</h3>
+                <span class="mt-auto w-fit rounded-full bg-peach px-4 py-1.5 text-lg font-semibold">Acts: Nurse</span>
+                <svg class="absolute -bottom-[30px] left-1/2 -translate-x-1/2 rotate-90 text-sage lg:-right-[30px] lg:bottom-auto lg:left-auto lg:top-1/2 lg:-translate-y-1/2 lg:translate-x-0 lg:rotate-0"
+                     width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14M13 6l6 6-6 6"/>
+                </svg>
+            </li>
+            <li class="reveal lift relative flex flex-col gap-4 rounded-[32px] border border-white/90 bg-white/85 p-6 backdrop-blur-md"
+                style="--d:400ms">
+                <div class="flex items-center gap-3"><span
+                        class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-mint"><svg width="28"
+                                                                                                              height="28"
+                                                                                                              viewBox="0 0 24 24"
+                                                                                                              fill="none"
+                                                                                                              stroke="currentColor"
+                                                                                                              stroke-width="2"
+                                                                                                              stroke-linecap="round"
+                                                                                                              stroke-linejoin="round"><rect
+                        x="5" y="4" width="14" height="17" rx="2"/><path
+                        d="M9 4h6v3H9zM9 12h6M9 16h6"/></svg></span><span class="text-lg font-bold">Step 5</span></div>
+                <h3 class="text-xl font-bold leading-snug">Decision is logged with a reason</h3>
+                <span class="mt-auto w-fit rounded-full bg-mint px-4 py-1.5 text-lg font-semibold">Acts: System</span>
+            </li>
+        </ol>
     </section>
 
     <!-- 3. REPORTS -->
     <section id="reports">
-      <h2 class="reveal text-[clamp(2rem,3.4vw,3.25rem)] font-extrabold leading-tight tracking-tight">What your team sees</h2>
-      <p class="reveal mt-3 text-xl" style="--d:100ms">A report per patient, ready for shift handover.</p>
+        <h2 class="reveal text-[clamp(2rem,3.4vw,3.25rem)] font-extrabold leading-tight tracking-tight">What your team
+            sees</h2>
+        <p class="reveal mt-3 text-xl" style="--d:100ms">A report per patient, ready for shift handover.</p>
 
-      <div class="reveal mt-10 rounded-[40px] border border-white/90 bg-white/85 p-4 backdrop-blur-md sm:p-8 xl:p-10" style="--d:150ms">
-        <div class="flex flex-wrap items-center justify-between gap-4">
-          <div class="flex gap-3" role="group" aria-label="Report period">
-            <button type="button" data-days="7" aria-pressed="true" class="period min-h-14 rounded-full px-8 text-lg font-semibold transition">7 days</button>
-            <button type="button" data-days="30" aria-pressed="false" class="period min-h-14 rounded-full px-8 text-lg font-semibold transition">30 days</button>
-          </div>
-          <p id="period-label" class="text-lg font-semibold">Last 7 days</p>
-        </div>
-
-        <div class="mt-6 grid grid-cols-2 gap-4 xl:grid-cols-4">
-          <div class="rounded-[24px] bg-cream p-5"><div id="sum-patients" class="text-4xl font-extrabold leading-none sm:text-5xl">–</div><div class="mt-2 text-lg font-semibold">Total patients</div></div>
-          <div class="rounded-[24px] bg-cream p-5"><div id="sum-serious" class="text-4xl font-extrabold leading-none sm:text-5xl">–</div><div class="mt-2 text-lg font-semibold">Serious falls</div></div>
-          <div class="rounded-[24px] bg-cream p-5"><div id="sum-false" class="text-4xl font-extrabold leading-none sm:text-5xl">–</div><div class="mt-2 text-lg font-semibold">False alarms</div></div>
-          <div class="rounded-[24px] bg-cream p-5"><div id="sum-esc" class="text-4xl font-extrabold leading-none sm:text-5xl">–</div><div class="mt-2 text-lg font-semibold">Nurse escalations</div></div>
-        </div>
-
-        <h3 class="mt-10 text-2xl font-bold">Top 10 patients by serious falls</h3>
-        <ul class="mt-3 flex flex-wrap gap-x-8 gap-y-2 text-lg font-semibold" aria-label="Legend">
-          <li class="flex items-center gap-3"><span class="h-6 w-10 rounded-full bg-peach"></span>Serious falls (solid bar)</li>
-          <li class="flex items-center gap-3"><span class="stripe h-6 w-10 rounded-full"></span>False alarms (striped bar)</li>
-        </ul>
-
-        <div id="chart-loading" class="mt-6 rounded-[24px] bg-cream p-6 text-lg font-semibold">Loading report…</div>
-        <ul id="chart" class="mt-4 hidden" aria-live="polite"></ul>
-        <div id="chart-empty" class="mt-6 hidden rounded-[24px] bg-cream p-6 sm:p-8">
-          <div class="flex items-start gap-4">
-            <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-blush"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span>
-            <div>
-              <p class="text-xl font-bold">No report data yet</p>
-              <p id="empty-msg" class="mt-1 text-lg leading-snug">We couldn't load patient stats right now. Check that the backend is running, then try again.</p>
-              <button id="retry" type="button" class="mt-4 inline-flex min-h-14 items-center rounded-full bg-ink px-8 text-lg font-semibold text-white transition hover:bg-sage">Try again</button>
+        <div class="reveal mt-10 rounded-[40px] border border-white/90 bg-white/85 p-4 backdrop-blur-md sm:p-8 xl:p-10"
+             style="--d:150ms">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div class="flex gap-3" role="group" aria-label="Report period">
+                    <button type="button" data-days="7" aria-pressed="true"
+                            class="period min-h-14 rounded-full px-8 text-lg font-semibold transition">7 days
+                    </button>
+                    <button type="button" data-days="30" aria-pressed="false"
+                            class="period min-h-14 rounded-full px-8 text-lg font-semibold transition">30 days
+                    </button>
+                </div>
+                <p id="period-label" class="text-lg font-semibold">Last 7 days</p>
             </div>
-          </div>
+
+            <div class="mt-6 grid grid-cols-2 gap-4 xl:grid-cols-4">
+                <div class="rounded-[24px] bg-cream p-5">
+                    <div id="sum-patients" class="text-4xl font-extrabold leading-none sm:text-5xl">–</div>
+                    <div class="mt-2 text-lg font-semibold">Total patients</div>
+                </div>
+                <div class="rounded-[24px] bg-cream p-5">
+                    <div id="sum-serious" class="text-4xl font-extrabold leading-none sm:text-5xl">–</div>
+                    <div class="mt-2 text-lg font-semibold">Serious falls</div>
+                </div>
+                <div class="rounded-[24px] bg-cream p-5">
+                    <div id="sum-false" class="text-4xl font-extrabold leading-none sm:text-5xl">–</div>
+                    <div class="mt-2 text-lg font-semibold">False alarms</div>
+                </div>
+                <div class="rounded-[24px] bg-cream p-5">
+                    <div id="sum-esc" class="text-4xl font-extrabold leading-none sm:text-5xl">–</div>
+                    <div class="mt-2 text-lg font-semibold">Nurse escalations</div>
+                </div>
+            </div>
+
+            <h3 class="mt-10 text-2xl font-bold">Top 10 patients by serious falls</h3>
+            <ul class="mt-3 flex flex-wrap gap-x-8 gap-y-2 text-lg font-semibold" aria-label="Legend">
+                <li class="flex items-center gap-3"><span class="h-6 w-10 rounded-full bg-peach"></span>Serious falls
+                    (solid bar)
+                </li>
+                <li class="flex items-center gap-3"><span class="stripe h-6 w-10 rounded-full"></span>False alarms
+                    (striped bar)
+                </li>
+            </ul>
+
+            <div id="chart-loading" class="mt-6 rounded-[24px] bg-cream p-6 text-lg font-semibold">Loading report…</div>
+            <ul id="chart" class="mt-4 hidden" aria-live="polite"></ul>
+            <div id="chart-empty" class="mt-6 hidden rounded-[24px] bg-cream p-6 sm:p-8">
+                <div class="flex items-start gap-4">
+                    <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-blush"><svg
+                            width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path
+                            d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span>
+                    <div>
+                        <p class="text-xl font-bold">No report data yet</p>
+                        <p id="empty-msg" class="mt-1 text-lg leading-snug">We couldn't load patient stats right now.
+                            Check that the backend is running, then try again.</p>
+                        <button id="retry" type="button"
+                                class="mt-4 inline-flex min-h-14 items-center rounded-full bg-ink px-8 text-lg font-semibold text-white transition hover:bg-sage">
+                            Try again
+                        </button>
+                    </div>
+                </div>
+            </div>
         </div>
-      </div>
     </section>
 
     <!-- 4. WHO IT'S FOR -->
     <section id="who">
-      <h2 class="reveal text-[clamp(2rem,3.4vw,3.25rem)] font-extrabold leading-tight tracking-tight">Who it's for</h2>
-      <div class="mt-10 grid gap-6 md:grid-cols-3">
-        <article class="reveal lift rounded-[32px] border border-white/90 bg-white/85 p-8 backdrop-blur-md" style="--d:0ms">
-          <span class="flex h-14 w-14 items-center justify-center rounded-full bg-mint"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></svg></span>
-          <h3 class="mt-5 text-2xl font-bold">Care homes</h3>
-          <p class="mt-2 text-lg leading-snug">Know which resident needs help first, day or night.</p>
-        </article>
-        <article class="reveal lift rounded-[32px] border border-white/90 bg-white/85 p-8 backdrop-blur-md" style="--d:100ms">
-          <span class="flex h-14 w-14 items-center justify-center rounded-full bg-blush"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18V7M3 14h18v4M21 18v-5a3 3 0 0 0-3-3h-7v4"/><circle cx="7" cy="11" r="2"/></svg></span>
-          <h3 class="mt-5 text-2xl font-bold">Hospitals</h3>
-          <p class="mt-2 text-lg leading-snug">Give busy wards a clear queue of falls that need a nurse.</p>
-        </article>
-        <article class="reveal lift rounded-[32px] border border-white/90 bg-white/85 p-8 backdrop-blur-md" style="--d:200ms">
-          <span class="flex h-14 w-14 items-center justify-center rounded-full bg-gold"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9z"/></svg></span>
-          <h3 class="mt-5 text-2xl font-bold">Families</h3>
-          <p class="mt-2 text-lg leading-snug">Peace of mind that someone is alerted when a fall is real.</p>
-        </article>
-      </div>
-      <p class="reveal mt-6 flex flex-wrap items-center gap-3 text-lg font-semibold">
-        <span class="rounded-full bg-gold px-4 py-1.5">sample</span>
-        Sample model: monthly subscription per band.
-      </p>
+        <h2 class="reveal text-[clamp(2rem,3.4vw,3.25rem)] font-extrabold leading-tight tracking-tight">Who it's
+            for</h2>
+        <div class="mt-10 grid gap-6 md:grid-cols-3">
+            <article class="reveal lift rounded-[32px] border border-white/90 bg-white/85 p-8 backdrop-blur-md"
+                     style="--d:0ms">
+                <span class="flex h-14 w-14 items-center justify-center rounded-full bg-mint"><svg width="28"
+                                                                                                   height="28"
+                                                                                                   viewBox="0 0 24 24"
+                                                                                                   fill="none"
+                                                                                                   stroke="currentColor"
+                                                                                                   stroke-width="2"
+                                                                                                   stroke-linecap="round"
+                                                                                                   stroke-linejoin="round"
+                                                                                                   aria-hidden="true"><path
+                        d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></svg></span>
+                <h3 class="mt-5 text-2xl font-bold">Care homes</h3>
+                <p class="mt-2 text-lg leading-snug">Know which resident needs help first, day or night.</p>
+            </article>
+            <article class="reveal lift rounded-[32px] border border-white/90 bg-white/85 p-8 backdrop-blur-md"
+                     style="--d:100ms">
+                <span class="flex h-14 w-14 items-center justify-center rounded-full bg-blush"><svg width="28"
+                                                                                                    height="28"
+                                                                                                    viewBox="0 0 24 24"
+                                                                                                    fill="none"
+                                                                                                    stroke="currentColor"
+                                                                                                    stroke-width="2"
+                                                                                                    stroke-linecap="round"
+                                                                                                    stroke-linejoin="round"
+                                                                                                    aria-hidden="true"><path
+                        d="M3 18V7M3 14h18v4M21 18v-5a3 3 0 0 0-3-3h-7v4"/><circle cx="7" cy="11" r="2"/></svg></span>
+                <h3 class="mt-5 text-2xl font-bold">Hospitals</h3>
+                <p class="mt-2 text-lg leading-snug">Give busy wards a clear queue of falls that need a nurse.</p>
+            </article>
+            <article class="reveal lift rounded-[32px] border border-white/90 bg-white/85 p-8 backdrop-blur-md"
+                     style="--d:200ms">
+                <span class="flex h-14 w-14 items-center justify-center rounded-full bg-gold"><svg width="28"
+                                                                                                   height="28"
+                                                                                                   viewBox="0 0 24 24"
+                                                                                                   fill="none"
+                                                                                                   stroke="currentColor"
+                                                                                                   stroke-width="2"
+                                                                                                   stroke-linecap="round"
+                                                                                                   stroke-linejoin="round"
+                                                                                                   aria-hidden="true"><path
+                        d="M12 21s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9z"/></svg></span>
+                <h3 class="mt-5 text-2xl font-bold">Families</h3>
+                <p class="mt-2 text-lg leading-snug">Peace of mind that someone is alerted when a fall is real.</p>
+            </article>
+        </div>
+        <p class="reveal mt-6 flex flex-wrap items-center gap-3 text-lg font-semibold">
+            <span class="rounded-full bg-gold px-4 py-1.5">sample</span>
+            Sample model: monthly subscription per band.
+        </p>
     </section>
 
     <!-- 5. PRIVACY -->
     <section id="privacy">
-      <h2 class="reveal text-[clamp(2rem,3.4vw,3.25rem)] font-extrabold leading-tight tracking-tight">Privacy and policy</h2>
-      <div class="mt-10 grid gap-6 md:grid-cols-3">
-        <article class="reveal lift rounded-[32px] border border-white/90 bg-white/85 p-8 backdrop-blur-md" style="--d:0ms">
-          <span class="flex h-14 w-14 items-center justify-center rounded-full bg-mint"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></span>
-          <h3 class="mt-5 text-2xl font-bold leading-snug">Wrist motion data only, no camera</h3>
-          <p class="mt-2 text-lg leading-snug">Nothing visual is ever captured.</p>
-        </article>
-        <article class="reveal lift rounded-[32px] border border-white/90 bg-white/85 p-8 backdrop-blur-md" style="--d:100ms">
-          <span class="flex h-14 w-14 items-center justify-center rounded-full bg-blush"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h6"/></svg></span>
-          <h3 class="mt-5 text-2xl font-bold leading-snug">Every decision is logged with a reason</h3>
-          <p class="mt-2 text-lg leading-snug">Your team can review what happened and why.</p>
-        </article>
-        <article class="reveal lift rounded-[32px] border border-white/90 bg-white/85 p-8 backdrop-blur-md" style="--d:200ms">
-          <span class="flex h-14 w-14 items-center justify-center rounded-full bg-peach"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6M12 6v4M10 8h4"/></svg></span>
-          <h3 class="mt-5 text-2xl font-bold leading-snug">A nurse approves escalation</h3>
-          <p class="mt-2 text-lg leading-snug">Automation suggests. A person decides.</p>
-        </article>
-      </div>
+        <h2 class="reveal text-[clamp(2rem,3.4vw,3.25rem)] font-extrabold leading-tight tracking-tight">Privacy and
+            policy</h2>
+        <div class="mt-10 grid gap-6 md:grid-cols-3">
+            <article class="reveal lift rounded-[32px] border border-white/90 bg-white/85 p-8 backdrop-blur-md"
+                     style="--d:0ms">
+                <span class="flex h-14 w-14 items-center justify-center rounded-full bg-mint"><svg width="28"
+                                                                                                   height="28"
+                                                                                                   viewBox="0 0 24 24"
+                                                                                                   fill="none"
+                                                                                                   stroke="currentColor"
+                                                                                                   stroke-width="2"
+                                                                                                   stroke-linecap="round"
+                                                                                                   stroke-linejoin="round"
+                                                                                                   aria-hidden="true"><path
+                        d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></span>
+                <h3 class="mt-5 text-2xl font-bold leading-snug">Wrist motion data only, no camera</h3>
+                <p class="mt-2 text-lg leading-snug">Nothing visual is ever captured.</p>
+            </article>
+            <article class="reveal lift rounded-[32px] border border-white/90 bg-white/85 p-8 backdrop-blur-md"
+                     style="--d:100ms">
+                <span class="flex h-14 w-14 items-center justify-center rounded-full bg-blush"><svg width="28"
+                                                                                                    height="28"
+                                                                                                    viewBox="0 0 24 24"
+                                                                                                    fill="none"
+                                                                                                    stroke="currentColor"
+                                                                                                    stroke-width="2"
+                                                                                                    stroke-linecap="round"
+                                                                                                    stroke-linejoin="round"
+                                                                                                    aria-hidden="true"><rect
+                        x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h6"/></svg></span>
+                <h3 class="mt-5 text-2xl font-bold leading-snug">Every decision is logged with a reason</h3>
+                <p class="mt-2 text-lg leading-snug">Your team can review what happened and why.</p>
+            </article>
+            <article class="reveal lift rounded-[32px] border border-white/90 bg-white/85 p-8 backdrop-blur-md"
+                     style="--d:200ms">
+                <span class="flex h-14 w-14 items-center justify-center rounded-full bg-peach"><svg width="28"
+                                                                                                    height="28"
+                                                                                                    viewBox="0 0 24 24"
+                                                                                                    fill="none"
+                                                                                                    stroke="currentColor"
+                                                                                                    stroke-width="2"
+                                                                                                    stroke-linecap="round"
+                                                                                                    stroke-linejoin="round"
+                                                                                                    aria-hidden="true"><circle
+                        cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6M12 6v4M10 8h4"/></svg></span>
+                <h3 class="mt-5 text-2xl font-bold leading-snug">A nurse approves escalation</h3>
+                <p class="mt-2 text-lg leading-snug">Automation suggests. A person decides.</p>
+            </article>
+        </div>
     </section>
 
     <!-- 6. CONTACT -->
-    <section id="contact" class="reveal rounded-[40px] border border-white/90 bg-white/85 p-6 shadow-[0_40px_90px_-40px_rgba(31,58,58,.3)] backdrop-blur-xl sm:p-10 xl:rounded-[56px] xl:p-16">
-      <div class="grid gap-10 lg:grid-cols-2 lg:gap-16">
-        <div>
-          <h2 class="text-[clamp(2rem,3.4vw,3.25rem)] font-extrabold leading-tight tracking-tight">Bring AegisBand to your organization</h2>
-          <p class="mt-4 max-w-[36ch] text-xl leading-snug">Tell us about your care home, ward or family. We'll get back to you with a walkthrough.</p>
+    <section id="contact"
+             class="reveal rounded-[40px] border border-white/90 bg-white/85 p-6 shadow-[0_40px_90px_-40px_rgba(31,58,58,.3)] backdrop-blur-xl sm:p-10 xl:rounded-[56px] xl:p-16">
+        <div class="grid gap-10 lg:grid-cols-2 lg:gap-16">
+            <div>
+                <h2 class="text-[clamp(2rem,3.4vw,3.25rem)] font-extrabold leading-tight tracking-tight">Bring AegisBand
+                    to your organization</h2>
+                <p class="mt-4 max-w-[36ch] text-xl leading-snug">Tell us about your care home, ward or family. We'll
+                    get back to you with a walkthrough.</p>
+            </div>
+            <form id="contact-form" novalidate class="grid gap-5">
+                <div>
+                    <label for="f-name" class="mb-2 block text-lg font-semibold">Name</label>
+                    <input id="f-name" name="name" type="text" autocomplete="name"
+                           class="field w-full rounded-2xl border-2 border-fog bg-white px-5" aria-describedby="e-name">
+                    <p id="e-name" class="mt-2 hidden text-lg font-semibold" role="alert"></p>
+                </div>
+                <div>
+                    <label for="f-org" class="mb-2 block text-lg font-semibold">Organization</label>
+                    <input id="f-org" name="organization" type="text" autocomplete="organization"
+                           class="field w-full rounded-2xl border-2 border-fog bg-white px-5" aria-describedby="e-org">
+                    <p id="e-org" class="mt-2 hidden text-lg font-semibold" role="alert"></p>
+                </div>
+                <div>
+                    <label for="f-email" class="mb-2 block text-lg font-semibold">Email</label>
+                    <input id="f-email" name="email" type="email" autocomplete="email"
+                           class="field w-full rounded-2xl border-2 border-fog bg-white px-5"
+                           aria-describedby="e-email">
+                    <p id="e-email" class="mt-2 hidden text-lg font-semibold" role="alert"></p>
+                </div>
+                <div>
+                    <label for="f-msg" class="mb-2 block text-lg font-semibold">Message</label>
+                    <textarea id="f-msg" name="message" rows="4"
+                              class="field w-full rounded-2xl border-2 border-fog bg-white px-5 py-3"
+                              aria-describedby="e-msg"></textarea>
+                    <p id="e-msg" class="mt-2 hidden text-lg font-semibold" role="alert"></p>
+                </div>
+                <div class="flex flex-wrap items-center gap-4">
+                    <button id="send" type="submit"
+                            class="inline-flex min-h-14 items-center rounded-full bg-ink px-10 text-lg font-semibold text-white transition hover:bg-sage disabled:cursor-not-allowed disabled:opacity-60">
+                        Send
+                    </button>
+                    <p id="form-status" role="status" aria-live="polite" class="text-lg font-semibold"></p>
+                </div>
+            </form>
         </div>
-        <form id="contact-form" novalidate class="grid gap-5">
-          <div>
-            <label for="f-name" class="mb-2 block text-lg font-semibold">Name</label>
-            <input id="f-name" name="name" type="text" autocomplete="name" class="field w-full rounded-2xl border-2 border-fog bg-white px-5" aria-describedby="e-name">
-            <p id="e-name" class="mt-2 hidden text-lg font-semibold" role="alert"></p>
-          </div>
-          <div>
-            <label for="f-org" class="mb-2 block text-lg font-semibold">Organization</label>
-            <input id="f-org" name="organization" type="text" autocomplete="organization" class="field w-full rounded-2xl border-2 border-fog bg-white px-5" aria-describedby="e-org">
-            <p id="e-org" class="mt-2 hidden text-lg font-semibold" role="alert"></p>
-          </div>
-          <div>
-            <label for="f-email" class="mb-2 block text-lg font-semibold">Email</label>
-            <input id="f-email" name="email" type="email" autocomplete="email" class="field w-full rounded-2xl border-2 border-fog bg-white px-5" aria-describedby="e-email">
-            <p id="e-email" class="mt-2 hidden text-lg font-semibold" role="alert"></p>
-          </div>
-          <div>
-            <label for="f-msg" class="mb-2 block text-lg font-semibold">Message</label>
-            <textarea id="f-msg" name="message" rows="4" class="field w-full rounded-2xl border-2 border-fog bg-white px-5 py-3" aria-describedby="e-msg"></textarea>
-            <p id="e-msg" class="mt-2 hidden text-lg font-semibold" role="alert"></p>
-          </div>
-          <div class="flex flex-wrap items-center gap-4">
-            <button id="send" type="submit" class="inline-flex min-h-14 items-center rounded-full bg-ink px-10 text-lg font-semibold text-white transition hover:bg-sage disabled:cursor-not-allowed disabled:opacity-60">Send</button>
-            <p id="form-status" role="status" aria-live="polite" class="text-lg font-semibold"></p>
-          </div>
-        </form>
-      </div>
     </section>
-  </main>
+</main>
 
-  <footer class="mx-auto flex w-[90vw] max-w-[1680px] flex-wrap items-center justify-between gap-2 pb-10 text-lg font-semibold">
+<footer class="mx-auto flex w-[90vw] max-w-[1680px] flex-wrap items-center justify-between gap-2 pb-10 text-lg font-semibold">
     <span>AegisBand - a course project</span>
     <nav aria-label="Footer" class="flex gap-6">
-      <a href="/" class="inline-flex min-h-14 items-center underline underline-offset-4 transition hover:text-sage">Home</a>
-      <a href="/demo" class="inline-flex min-h-14 items-center underline underline-offset-4 transition hover:text-sage">Demo</a>
+        <a href="/app/static" class="inline-flex min-h-14 items-center underline underline-offset-4 transition hover:text-sage">Home</a>
+        <a href="/demo"
+           class="inline-flex min-h-14 items-center underline underline-offset-4 transition hover:text-sage">Demo</a>
     </nav>
-  </footer>
+</footer>
 
 <script>
-(function () {
-  document.documentElement.classList.add('js');
+    (function () {
+        document.documentElement.classList.add('js');
 
-  /* ---------- scroll reveal ---------- */
-  var reveals = document.querySelectorAll('.reveal');
-  if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
-    }, { threshold: 0.1 });
-    reveals.forEach(function (el) { io.observe(el); });
-  } else { reveals.forEach(function (el) { el.classList.add('in'); }); }
+        /* ---------- scroll reveal ---------- */
+        var reveals = document.querySelectorAll('.reveal');
+        if ('IntersectionObserver' in window) {
+            var io = new IntersectionObserver(function (entries) {
+                entries.forEach(function (e) {
+                    if (e.isIntersecting) {
+                        e.target.classList.add('in');
+                        io.unobserve(e.target);
+                    }
+                });
+            }, {threshold: 0.1});
+            reveals.forEach(function (el) {
+                io.observe(el);
+            });
+        } else {
+            reveals.forEach(function (el) {
+                el.classList.add('in');
+            });
+        }
 
-  /* ---------- reports ---------- */
-  // Endpoints that really exist in cloud.py:
-  //   GET /patients                      -> 50 patients [{ id, name, ... }]
-  //   GET /api/events?live=0&limit=N     -> every logged event [{ patient_id, ts (seconds), kind, outcome, ... }]
-  // There is no per-patient stats endpoint with escalations, so we count 7/30 days client-side
-  // from the event log: one request instead of 100.
-  var API = {
-    patients: '/patients',
-    events: '/api/events?live=0&limit=100000',
-    contact: '/api/contact'
-  };
-  var DAY = 86400;
-  // outcomes cloud.py writes when the nurse was alerted / an escalation was approved
-  var ESCALATED = { 'nurse alerted': true, 'escalation approved': true };
+        /* ---------- reports ---------- */
+        // Endpoints that really exist in cloud.py:
+        //   GET /patients                      -> 50 patients [{ id, name, ... }]
+        //   GET /api/events?live=0&limit=N     -> every logged event [{ patient_id, ts (seconds), kind, outcome, ... }]
+        // There is no per-patient stats endpoint with escalations, so we count 7/30 days client-side
+        // from the event log: one request instead of 100.
+        var API = {
+            patients: '/patients',
+            events: '/api/events?live=0&limit=100000',
+            contact: '/api/contact'
+        };
+        var DAY = 86400;
+        // outcomes cloud.py writes when the nurse was alerted / an escalation was approved
+        var ESCALATED = {'nurse alerted': true, 'escalation approved': true};
 
-  var data = { 7: null, 30: null };   // each: { patients: n, rows: [{id, serious, falsed, esc}] }
-  var current = 7;
+        var data = {7: null, 30: null};   // each: { patients: n, rows: [{id, serious, falsed, esc}] }
+        var current = 7;
 
-  function $(id) { return document.getElementById(id); }
-  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+        function $(id) {
+            return document.getElementById(id);
+        }
 
-  function getJSON(url) {
-    var ctrl = new AbortController();
-    var t = setTimeout(function () { ctrl.abort(); }, 8000);
-    return fetch(url, { headers: { 'Accept': 'application/json' }, signal: ctrl.signal })
-      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-      .finally(function () { clearTimeout(t); });
-  }
+        function esc(s) {
+            return String(s).replace(/[&<>"']/g, function (c) {
+                return ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c];
+            });
+        }
 
-  function build(ids, events, days) {
-    var since = Date.now() / 1000 - days * DAY, by = {};
-    ids.forEach(function (id) { by[id] = { id: id, serious: 0, falsed: 0, esc: 0 }; });
-    events.forEach(function (e) {
-      if (e.ts < since) return;
-      var r = by[e.patient_id];
-      if (!r) return;
-      if (e.kind === 'serious fall') r.serious++;
-      else if (e.kind === 'false alarm') r.falsed++;
-      if (ESCALATED[e.outcome]) r.esc++;
-    });
-    return { patients: ids.length, rows: ids.map(function (id) { return by[id]; }) };
-  }
+        function getJSON(url) {
+            var ctrl = new AbortController();
+            var t = setTimeout(function () {
+                ctrl.abort();
+            }, 8000);
+            return fetch(url, {headers: {'Accept': 'application/json'}, signal: ctrl.signal})
+                .then(function (r) {
+                    if (!r.ok) throw new Error('HTTP ' + r.status);
+                    return r.json();
+                })
+                .finally(function () {
+                    clearTimeout(t);
+                });
+        }
 
-  function loadAll() {
-    $('chart-loading').classList.remove('hidden');
-    $('chart').classList.add('hidden');
-    $('chart-empty').classList.add('hidden');
-    return Promise.all([getJSON(API.patients), getJSON(API.events)]).then(function (r) {
-      var ids = r[0].map(function (p) { return p.id; });
-      if (!ids.length) throw new Error('empty');
-      data[7] = build(ids, r[1], 7);
-      data[30] = build(ids, r[1], 30);
-      renderHero(); render();
-    }).catch(function () {
-      data[7] = data[30] = null;
-      $('chart-loading').classList.add('hidden');
-      $('empty-msg').textContent = "We couldn't load patient stats right now. Check that the backend is running, then try again.";
-      $('chart-empty').classList.remove('hidden');
-      renderHero(); setSummary(null);
-    });
-  }
+        function build(ids, events, days) {
+            var since = Date.now() / 1000 - days * DAY, by = {};
+            ids.forEach(function (id) {
+                by[id] = {id: id, serious: 0, falsed: 0, esc: 0};
+            });
+            events.forEach(function (e) {
+                if (e.ts < since) return;
+                var r = by[e.patient_id];
+                if (!r) return;
+                if (e.kind === 'serious fall') r.serious++;
+                else if (e.kind === 'false alarm') r.falsed++;
+                if (ESCALATED[e.outcome]) r.esc++;
+            });
+            return {
+                patients: ids.length, rows: ids.map(function (id) {
+                    return by[id];
+                })
+            };
+        }
 
-  function sum(d, k) { return d.rows.reduce(function (a, r) { return a + r[k]; }, 0); }
+        function loadAll() {
+            $('chart-loading').classList.remove('hidden');
+            $('chart').classList.add('hidden');
+            $('chart-empty').classList.add('hidden');
+            return Promise.all([getJSON(API.patients), getJSON(API.events)]).then(function (r) {
+                var ids = r[0].map(function (p) {
+                    return p.id;
+                });
+                if (!ids.length) throw new Error('empty');
+                data[7] = build(ids, r[1], 7);
+                data[30] = build(ids, r[1], 30);
+                renderHero();
+                render();
+            }).catch(function () {
+                data[7] = data[30] = null;
+                $('chart-loading').classList.add('hidden');
+                $('empty-msg').textContent = "We couldn't load patient stats right now. Check that the backend is running, then try again.";
+                $('chart-empty').classList.remove('hidden');
+                renderHero();
+                setSummary(null);
+            });
+        }
 
-  function setSummary(d) {
-    $('sum-patients').textContent = d ? d.patients : '–';
-    $('sum-serious').textContent = d ? sum(d, 'serious') : '–';
-    $('sum-false').textContent = d ? sum(d, 'falsed') : '–';
-    $('sum-esc').textContent = d ? sum(d, 'esc') : '–';
-  }
+        function sum(d, k) {
+            return d.rows.reduce(function (a, r) {
+                return a + r[k];
+            }, 0);
+        }
 
-  function renderHero() {
-    var d = data[30];
-    $('hero-serious').textContent = d ? sum(d, 'serious') : '–';
-    $('hero-false').textContent = d ? sum(d, 'falsed') : '–';
-    $('hero-esc').textContent = d ? sum(d, 'esc') : '–';
-  }
+        function setSummary(d) {
+            $('sum-patients').textContent = d ? d.patients : '–';
+            $('sum-serious').textContent = d ? sum(d, 'serious') : '–';
+            $('sum-false').textContent = d ? sum(d, 'falsed') : '–';
+            $('sum-esc').textContent = d ? sum(d, 'esc') : '–';
+        }
 
-  function render() {
-    var d = data[current];
-    if (!d) return;
-    setSummary(d);
-    $('period-label').textContent = 'Last ' + current + ' days';
-    $('chart-loading').classList.add('hidden');
-    var top = d.rows.filter(function (r) { return r.serious || r.falsed; }).sort(function (a, b) { return b.serious - a.serious || b.falsed - a.falsed; }).slice(0, 10);
-    if (!top.length) {
-      $('chart').classList.add('hidden');
-      $('empty-msg').textContent = 'No falls or false alarms logged in this period yet. Run a clip on the Demo page and come back.';
-      $('chart-empty').classList.remove('hidden');
-      return;
-    }
-    $('chart-empty').classList.add('hidden');
-    var max = Math.max(1, Math.max.apply(null, top.map(function (r) { return Math.max(r.serious, r.falsed); })));
-    var w = function (v) { return v > 0 ? Math.max(3, 80 * v / max) : 1; };
-    $('chart').innerHTML = top.map(function (r) {
-      var label = 'Patient ' + esc(r.id);
-      return '<li class="grid grid-cols-[7.5rem_1fr] items-center gap-3 border-b border-mint py-3 last:border-0 md:grid-cols-[9rem_1fr]" aria-label="' + label + ': ' + r.serious + ' serious falls, ' + r.falsed + ' false alarms">' +
-        '<span class="text-lg font-semibold">' + label + '</span>' +
-        '<div class="space-y-1.5">' +
-          '<div class="flex items-center gap-2"><div class="h-6 rounded-full bg-peach" style="width:' + w(r.serious) + '%"></div><span class="text-lg font-bold">' + r.serious + '</span></div>' +
-          '<div class="flex items-center gap-2"><div class="stripe h-6 rounded-full" style="width:' + w(r.falsed) + '%"></div><span class="text-lg font-bold">' + r.falsed + '</span></div>' +
-        '</div></li>';
-    }).join('');
-    $('chart').classList.remove('hidden');
-  }
+        function renderHero() {
+            var d = data[30];
+            $('hero-serious').textContent = d ? sum(d, 'serious') : '–';
+            $('hero-false').textContent = d ? sum(d, 'falsed') : '–';
+            $('hero-esc').textContent = d ? sum(d, 'esc') : '–';
+        }
 
-  var btns = document.querySelectorAll('.period');
-  function styleBtns() {
-    btns.forEach(function (b) {
-      var on = Number(b.dataset.days) === current;
-      b.setAttribute('aria-pressed', on ? 'true' : 'false');
-      b.className = 'period min-h-14 rounded-full px-8 text-lg font-semibold transition ' +
-        (on ? 'bg-ink text-white' : 'border border-fog bg-white hover:bg-blush');
-    });
-  }
-  btns.forEach(function (b) {
-    b.addEventListener('click', function () { current = Number(b.dataset.days); styleBtns(); render(); });
-  });
-  $('retry').addEventListener('click', loadAll);
-  styleBtns();
-  loadAll();
+        function render() {
+            var d = data[current];
+            if (!d) return;
+            setSummary(d);
+            $('period-label').textContent = 'Last ' + current + ' days';
+            $('chart-loading').classList.add('hidden');
+            var top = d.rows.filter(function (r) {
+                return r.serious || r.falsed;
+            }).sort(function (a, b) {
+                return b.serious - a.serious || b.falsed - a.falsed;
+            }).slice(0, 10);
+            if (!top.length) {
+                $('chart').classList.add('hidden');
+                $('empty-msg').textContent = 'No falls or false alarms logged in this period yet. Run a clip on the Demo page and come back.';
+                $('chart-empty').classList.remove('hidden');
+                return;
+            }
+            $('chart-empty').classList.add('hidden');
+            var max = Math.max(1, Math.max.apply(null, top.map(function (r) {
+                return Math.max(r.serious, r.falsed);
+            })));
+            var w = function (v) {
+                return v > 0 ? Math.max(3, 80 * v / max) : 1;
+            };
+            $('chart').innerHTML = top.map(function (r) {
+                var label = 'Patient ' + esc(r.id);
+                return '<li class="grid grid-cols-[7.5rem_1fr] items-center gap-3 border-b border-mint py-3 last:border-0 md:grid-cols-[9rem_1fr]" aria-label="' + label + ': ' + r.serious + ' serious falls, ' + r.falsed + ' false alarms">' +
+                    '<span class="text-lg font-semibold">' + label + '</span>' +
+                    '<div class="space-y-1.5">' +
+                    '<div class="flex items-center gap-2"><div class="h-6 rounded-full bg-peach" style="width:' + w(r.serious) + '%"></div><span class="text-lg font-bold">' + r.serious + '</span></div>' +
+                    '<div class="flex items-center gap-2"><div class="stripe h-6 rounded-full" style="width:' + w(r.falsed) + '%"></div><span class="text-lg font-bold">' + r.falsed + '</span></div>' +
+                    '</div></li>';
+            }).join('');
+            $('chart').classList.remove('hidden');
+        }
 
-  /* ---------- contact form ---------- */
-  var form = $('contact-form'), send = $('send'), status = $('form-status');
-  var fields = [
-    { id: 'f-name', err: 'e-name', msg: 'Please enter your name.' },
-    { id: 'f-org', err: 'e-org', msg: 'Please enter your organization.' },
-    { id: 'f-email', err: 'e-email', msg: 'Please enter a valid email address.', email: true },
-    { id: 'f-msg', err: 'e-msg', msg: 'Please write a short message.' }
-  ];
+        var btns = document.querySelectorAll('.period');
 
-  function setErr(f, show) {
-    var input = $(f.id), p = $(f.err);
-    input.setAttribute('aria-invalid', show ? 'true' : 'false');
-    input.style.borderColor = show ? '#1f3a3a' : '';
-    p.classList.toggle('hidden', !show);
-    p.textContent = show ? '! ' + f.msg : '';
-  }
+        function styleBtns() {
+            btns.forEach(function (b) {
+                var on = Number(b.dataset.days) === current;
+                b.setAttribute('aria-pressed', on ? 'true' : 'false');
+                b.className = 'period min-h-14 rounded-full px-8 text-lg font-semibold transition ' +
+                    (on ? 'bg-ink text-white' : 'border border-fog bg-white hover:bg-blush');
+            });
+        }
 
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
-    status.textContent = '';
-    var firstBad = null;
-    fields.forEach(function (f) {
-      var v = $(f.id).value.trim();
-      var bad = !v || (f.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v));
-      setErr(f, bad);
-      if (bad && !firstBad) firstBad = $(f.id);
-    });
-    if (firstBad) { firstBad.focus(); return; }
+        btns.forEach(function (b) {
+            b.addEventListener('click', function () {
+                current = Number(b.dataset.days);
+                styleBtns();
+                render();
+            });
+        });
+        $('retry').addEventListener('click', loadAll);
+        styleBtns();
+        loadAll();
 
-    var payload = {
-      name: $('f-name').value.trim(),
-      organization: $('f-org').value.trim(),
-      email: $('f-email').value.trim(),
-      message: $('f-msg').value.trim()
-    };
-    send.disabled = true; send.textContent = 'Sending…';
-    fetch(API.contact, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
-      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); })
-      .then(function () { form.reset(); status.textContent = 'Thanks, we\'ll be in touch.'; })
-      .catch(function () { status.textContent = 'Sorry, that didn\'t send. Please try again in a moment.'; })
-      .finally(function () { send.disabled = false; send.textContent = 'Send'; });
-  });
-})();
+        /* ---------- contact form ---------- */
+        var form = $('contact-form'), send = $('send'), status = $('form-status');
+        var fields = [
+            {id: 'f-name', err: 'e-name', msg: 'Please enter your name.'},
+            {id: 'f-org', err: 'e-org', msg: 'Please enter your organization.'},
+            {id: 'f-email', err: 'e-email', msg: 'Please enter a valid email address.', email: true},
+            {id: 'f-msg', err: 'e-msg', msg: 'Please write a short message.'}
+        ];
+
+        function setErr(f, show) {
+            var input = $(f.id), p = $(f.err);
+            input.setAttribute('aria-invalid', show ? 'true' : 'false');
+            input.style.borderColor = show ? '#1f3a3a' : '';
+            p.classList.toggle('hidden', !show);
+            p.textContent = show ? '! ' + f.msg : '';
+        }
+
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            status.textContent = '';
+            var firstBad = null;
+            fields.forEach(function (f) {
+                var v = $(f.id).value.trim();
+                var bad = !v || (f.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v));
+                setErr(f, bad);
+                if (bad && !firstBad) firstBad = $(f.id);
+            });
+            if (firstBad) {
+                firstBad.focus();
+                return;
+            }
+
+            var payload = {
+                name: $('f-name').value.trim(),
+                organization: $('f-org').value.trim(),
+                email: $('f-email').value.trim(),
+                message: $('f-msg').value.trim()
+            };
+            send.disabled = true;
+            send.textContent = 'Sending…';
+            fetch(API.contact, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(payload)
+            })
+                .then(function (r) {
+                    if (!r.ok) throw new Error('HTTP ' + r.status);
+                })
+                .then(function () {
+                    form.reset();
+                    status.textContent = 'Thanks, we\'ll be in touch.';
+                })
+                .catch(function () {
+                    status.textContent = 'Sorry, that didn\'t send. Please try again in a moment.';
+                })
+                .finally(function () {
+                    send.disabled = false;
+                    send.textContent = 'Send';
+                });
+        });
+    })();
 </script>
 </body>
 </html>
